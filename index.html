@@ -1,0 +1,3127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KTZPro - Gerador de Quiz Profissional</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* ==========================================
+           CSS VARIABLES - Sistema Global de Cores
+           ========================================== */
+        :root {
+            /* Cores Base - Dark Mode */
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #141414;
+            --bg-tertiary: #1a1a1a;
+            --bg-elevated: #242424;
+            
+            /* Textos - Contraste Garantido */
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --text-muted: #707070;
+            --text-inverse: #0a0a0a;
+            
+            /* Acentos */
+            --accent: #dc2626;
+            --accent-dark: #b91c1c;
+            --accent-light: #ef4444;
+            
+            /* Estados */
+            --success: #22c55e;
+            --success-bg: rgba(34, 197, 94, 0.15);
+            --error: #ef4444;
+            --error-bg: rgba(239, 68, 68, 0.15);
+            --warning: #f59e0b;
+            --warning-bg: rgba(245, 158, 11, 0.15);
+            
+            /* Bordas */
+            --border: #2a2a2a;
+            --border-light: #3a3a3a;
+            --border-focus: var(--accent);
+            
+            /* Sombras */
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,0.5);
+            --shadow-glow: 0 0 20px rgba(220, 38, 38, 0.3);
+            
+            /* Espaçamentos */
+            --space-xs: 4px;
+            --space-sm: 8px;
+            --space-md: 16px;
+            --space-lg: 24px;
+            --space-xl: 32px;
+            --space-2xl: 48px;
+            
+            /* Bordas arredondadas */
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --radius-xl: 20px;
+            --radius-full: 9999px;
+            
+            /* Transições */
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.25s ease;
+            --transition-slow: 0.4s ease;
+            
+            /* Z-index */
+            --z-dropdown: 100;
+            --z-sticky: 200;
+            --z-modal: 1000;
+            --z-toast: 2000;
+        }
+
+        /* ==========================================
+           Reset & Base
+           ========================================== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ==========================================
+           Header
+           ========================================== */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: var(--z-sticky);
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: var(--space-md) var(--space-xl);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-lg);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .logo-text {
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-text span {
+            color: var(--accent);
+            -webkit-text-fill-color: var(--accent);
+        }
+
+        .header-stats {
+            display: flex;
+            gap: var(--space-lg);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-md);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-full);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            color: var(--accent);
+            font-weight: 700;
+            min-width: 24px;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+        }
+
+        .header-actions {
+            display: flex;
+            gap: var(--space-sm);
+        }
+
+        /* ==========================================
+           Buttons
+           ========================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-lg);
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+            color: white;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(220, 38, 38, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--bg-tertiary);
+            border-color: var(--border-light);
+        }
+
+        .btn-danger {
+            background: var(--error);
+            color: white;
+            border: 1px solid var(--error);
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #dc2626;
+            border-color: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+        }
+
+        .btn-ghost:hover:not(:disabled) {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border-radius: var(--radius-md);
+        }
+
+        /* ==========================================
+           Main Layout
+           ========================================== */
+        .app-container {
+            display: grid;
+            grid-template-columns: 300px 1fr 340px;
+            min-height: 100vh;
+            padding-top: 73px;
+        }
+
+        /* ==========================================
+           Sidebar - Lista de Perguntas
+           ========================================== */
+        .sidebar {
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 73px;
+            height: calc(100vh - 73px);
+        }
+
+        .sidebar-header {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .badge {
+            background: var(--accent);
+            color: white;
+            padding: 2px 10px;
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .questions-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--space-md);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+
+        .question-card {
+            background: var(--bg-primary);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .question-card:hover {
+            border-color: var(--border-light);
+            background: var(--bg-tertiary);
+        }
+
+        .question-card.active {
+            border-color: var(--accent);
+            background: rgba(220, 38, 38, 0.08);
+        }
+
+        .question-card-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-xs);
+        }
+
+        .question-number {
+            width: 28px;
+            height: 28px;
+            background: var(--accent);
+            color: white;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .question-preview {
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .question-meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            padding-left: 36px;
+        }
+
+        .sidebar-footer {
+            padding: var(--space-md);
+            border-top: 1px solid var(--border);
+        }
+
+        /* ==========================================
+           Editor Panel
+           ========================================== */
+        .editor-panel {
+            padding: var(--space-xl);
+            overflow-y: auto;
+            max-height: calc(100vh - 73px);
+        }
+
+        .editor-content {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-2xl) var(--space-xl);
+            text-align: center;
+            min-height: 60vh;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: var(--space-lg);
+            opacity: 0.4;
+        }
+
+        .empty-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: var(--space-sm);
+        }
+
+        .empty-text {
+            color: var(--text-secondary);
+            margin-bottom: var(--space-xl);
+            max-width: 400px;
+        }
+
+        /* ==========================================
+           Form Elements
+           ========================================== */
+        .form-section {
+            margin-bottom: var(--space-xl);
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: var(--space-md);
+        }
+
+        .form-input,
+        .form-textarea {
+            width: 100%;
+            padding: var(--space-md) var(--space-lg);
+            background: var(--bg-primary);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-family: inherit;
+            color: var(--text-primary);
+            transition: all var(--transition-fast);
+        }
+
+        .form-input:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.15);
+        }
+
+        .form-input::placeholder,
+        .form-textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        /* ==========================================
+           Alternatives
+           ========================================== */
+        .alternatives-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .alternative-item {
+            background: var(--bg-primary);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            transition: all var(--transition-fast);
+        }
+
+        .alternative-item:hover {
+            border-color: var(--border-light);
+        }
+
+        .alternative-item.correct {
+            border-color: var(--success);
+            background: var(--success-bg);
+        }
+
+        .alternative-item.wrong {
+            border-color: var(--error);
+            background: var(--error-bg);
+        }
+
+        .alternative-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            margin-bottom: var(--space-md);
+        }
+
+        .alternative-letter {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            flex-shrink: 0;
+            transition: all var(--transition-fast);
+        }
+
+        .alternative-item.correct .alternative-letter {
+            background: var(--success);
+            color: white;
+        }
+
+        .alternative-item.wrong .alternative-letter {
+            background: var(--error);
+            color: white;
+        }
+
+        .alternative-input {
+            flex: 1;
+            padding: var(--space-md);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            font-family: inherit;
+            color: var(--text-primary);
+            transition: all var(--transition-fast);
+        }
+
+        .alternative-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .alternative-actions {
+            display: flex;
+            gap: var(--space-xs);
+        }
+
+        .alt-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+            background: var(--bg-secondary);
+            color: var(--text-muted);
+        }
+
+        .alt-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .alt-btn.correct-btn:hover,
+        .alt-btn.correct-btn.active {
+            background: var(--success);
+            color: white;
+        }
+
+        .alt-btn.wrong-btn:hover,
+        .alt-btn.wrong-btn.active {
+            background: var(--error);
+            color: white;
+        }
+
+        .alt-btn.delete-btn:hover {
+            background: var(--error);
+            color: white;
+        }
+
+        /* Explanation Toggle */
+        .explain-section {
+            margin-top: var(--space-md);
+            padding-top: var(--space-md);
+            border-top: 1px dashed var(--border);
+        }
+
+        .explain-toggle {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-md);
+            background: var(--bg-secondary);
+            border: 1px dashed var(--border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .explain-toggle:hover {
+            color: var(--text-secondary);
+            border-color: var(--text-muted);
+        }
+
+        .explain-toggle.active {
+            color: var(--accent);
+            border-color: var(--accent);
+            background: rgba(220, 38, 38, 0.1);
+        }
+
+        .explain-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid currentColor;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            transition: all var(--transition-fast);
+        }
+
+        .explain-toggle.active .explain-checkbox {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .explain-input {
+            width: 100%;
+            padding: var(--space-md);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 0.9rem;
+            font-family: inherit;
+            color: var(--text-primary);
+            resize: vertical;
+            min-height: 80px;
+            margin-top: var(--space-sm);
+            line-height: 1.5;
+        }
+
+        .explain-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        /* ==========================================
+           Templates Panel
+           ========================================== */
+        .templates-section {
+            margin-top: var(--space-xl);
+            padding-top: var(--space-xl);
+            border-top: 1px solid var(--border);
+        }
+
+        .templates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: var(--space-sm);
+            max-height: 300px;
+            overflow-y: auto;
+            padding: var(--space-xs);
+        }
+
+        .template-card {
+            aspect-ratio: 1;
+            background: var(--bg-primary);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-sm);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .template-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--template-color, var(--accent));
+        }
+
+        .template-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .template-card.selected {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2);
+        }
+
+        .template-preview {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            margin-bottom: var(--space-xs);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .template-name {
+            font-size: 0.6rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.2;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* ==========================================
+           Preview Panel
+           ========================================== */
+        .preview-panel {
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 73px;
+            height: calc(100vh - 73px);
+        }
+
+        .preview-header {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .preview-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .preview-badge {
+            background: var(--accent);
+            color: white;
+            padding: 2px 8px;
+            border-radius: var(--radius-sm);
+            font-size: 0.65rem;
+            font-weight: 700;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .preview-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--space-md);
+        }
+
+        .preview-card {
+            background: var(--preview-bg, var(--bg-primary));
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            transition: all var(--transition-normal);
+        }
+
+        .preview-question {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--preview-border, var(--border));
+        }
+
+        .preview-question-text {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--preview-text, var(--text-primary));
+            margin-bottom: var(--space-md);
+            line-height: 1.4;
+        }
+
+        .preview-options {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+
+        .preview-option {
+            padding: var(--space-md);
+            background: var(--preview-option-bg, rgba(255,255,255,0.05));
+            border: 2px solid var(--preview-option-border, var(--border));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .preview-option.correct {
+            border-color: var(--success);
+            opacity: 1;
+        }
+
+        .preview-option.wrong {
+            border-color: var(--error);
+            opacity: 1;
+        }
+
+        .preview-letter {
+            width: 28px;
+            height: 28px;
+            background: var(--preview-letter-bg, var(--bg-secondary));
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+            color: var(--preview-text, var(--text-primary));
+        }
+
+        .preview-option.correct .preview-letter {
+            background: var(--success);
+            color: white;
+        }
+
+        .preview-option.wrong .preview-letter {
+            background: var(--error);
+            color: white;
+        }
+
+        /* ==========================================
+           Quiz Modal
+           ========================================== */
+        .quiz-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(8px);
+            z-index: var(--z-modal);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-lg);
+        }
+
+        .quiz-overlay.active {
+            display: flex;
+        }
+
+        .quiz-container {
+            width: 100%;
+            max-width: 800px;
+            height: calc(100vh - 48px);
+            max-height: calc(100vh - 48px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .quiz-card {
+            background: var(--quiz-bg, var(--bg-secondary));
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-height: 100%;
+        }
+
+        .quiz-header {
+            padding: var(--space-lg);
+            background: linear-gradient(135deg, var(--quiz-primary, var(--accent)) 0%, var(--quiz-primary-dark, var(--accent-dark)) 100%);
+            flex-shrink: 0;
+        }
+
+        .quiz-progress {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-md);
+        }
+
+        .progress-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .progress-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transition: all var(--transition-normal);
+        }
+
+        .progress-dot.active {
+            background: white;
+            transform: scale(1.3);
+        }
+
+        .progress-dot.correct {
+            background: var(--success);
+        }
+
+        .progress-dot.wrong {
+            background: var(--error);
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+        }
+
+        .quiz-header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-md);
+        }
+
+        .quiz-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin: 0;
+            color: white;
+        }
+
+        .quiz-layout-toggle {
+            display: flex;
+            gap: 4px;
+            background: rgba(0,0,0,0.2);
+            padding: 4px;
+            border-radius: var(--radius-md);
+        }
+
+        .layout-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            color: rgba(255,255,255,0.6);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+        }
+
+        .layout-btn:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .layout-btn.active {
+            background: rgba(255,255,255,0.9);
+            color: var(--quiz-primary, var(--accent));
+        }
+
+        .quiz-body {
+            padding: var(--space-lg);
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .quiz-question-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: var(--space-lg);
+            line-height: 1.4;
+            color: var(--quiz-text, var(--text-primary));
+            flex-shrink: 0;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+            flex: 1;
+        }
+
+        .quiz-options.layout-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-md);
+        }
+
+        .quiz-options.layout-grid .quiz-option {
+            flex-direction: column;
+            text-align: center;
+            padding: var(--space-md);
+            gap: var(--space-sm);
+        }
+
+        .quiz-options.layout-grid .quiz-option-letter {
+            width: 40px;
+            height: 40px;
+        }
+
+        .quiz-option {
+            padding: var(--space-md) var(--space-lg);
+            background: var(--quiz-option-bg, var(--bg-primary));
+            border: 2px solid var(--quiz-option-border, var(--border));
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            font-size: 1rem;
+            color: var(--quiz-text, var(--text-primary));
+        }
+
+        .quiz-option:hover:not(.disabled) {
+            border-color: var(--quiz-primary, var(--accent));
+            transform: translateX(6px);
+        }
+
+        .quiz-option.correct {
+            border-color: var(--success);
+            background: var(--success-bg);
+        }
+
+        .quiz-option.incorrect {
+            border-color: var(--error);
+            background: var(--error-bg);
+        }
+
+        .quiz-option.disabled {
+            cursor: default;
+        }
+
+        .quiz-option.locked {
+            pointer-events: none;
+        }
+
+        .quiz-option-letter {
+            width: 38px;
+            height: 38px;
+            background: var(--quiz-option-bg, var(--bg-secondary));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            flex-shrink: 0;
+            color: var(--quiz-text, var(--text-primary));
+        }
+
+        .quiz-option.correct .quiz-option-letter {
+            background: var(--success);
+            color: white;
+        }
+
+        .quiz-option.incorrect .quiz-option-letter {
+            background: var(--error);
+            color: white;
+        }
+
+        /* Feedback */
+        .quiz-feedback {
+            margin-top: var(--space-md);
+            padding: var(--space-md);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            display: none;
+            animation: slideUp 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .quiz-feedback.show {
+            display: block;
+        }
+
+        .quiz-feedback.correct {
+            background: var(--success-bg);
+            border: 2px solid var(--success);
+        }
+
+        .quiz-feedback.wrong {
+            background: var(--error-bg);
+            border: 2px solid var(--error);
+        }
+
+        .feedback-icon {
+            font-size: 2.5rem;
+            margin-bottom: var(--space-xs);
+        }
+
+        .feedback-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: var(--space-xs);
+        }
+
+        .quiz-feedback.correct .feedback-title {
+            color: var(--success);
+        }
+
+        .quiz-feedback.wrong .feedback-title {
+            color: var(--error);
+        }
+
+        .feedback-text {
+            font-size: 0.9rem;
+            color: var(--quiz-text, var(--text-secondary));
+            line-height: 1.5;
+        }
+
+        /* Quiz Actions */
+        .quiz-actions {
+            margin-top: var(--space-md);
+            flex-shrink: 0;
+        }
+
+        .quiz-btn {
+            width: 100%;
+            padding: var(--space-md) var(--space-lg);
+            border-radius: var(--radius-lg);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all var(--transition-fast);
+            display: none;
+        }
+
+        .quiz-btn.show {
+            display: block;
+        }
+
+        .quiz-btn.primary {
+            background: var(--quiz-primary, var(--accent));
+            color: white;
+        }
+
+        .quiz-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Results */
+        .quiz-results {
+            text-align: center;
+            padding: var(--space-xl);
+        }
+
+        .results-icon {
+            font-size: 5rem;
+            margin-bottom: var(--space-lg);
+            animation: bounce 0.6s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .results-score {
+            font-size: 5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--quiz-primary, var(--accent)) 0%, var(--quiz-primary-light, var(--accent-light)) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: var(--space-sm);
+            line-height: 1;
+        }
+
+        .results-label {
+            font-size: 1.2rem;
+            color: var(--quiz-text, var(--text-secondary));
+            margin-bottom: var(--space-xl);
+        }
+
+        .results-message {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--quiz-text, var(--text-primary));
+            margin-bottom: var(--space-xl);
+        }
+
+        .results-actions {
+            display: flex;
+            gap: var(--space-md);
+        }
+
+        .results-btn {
+            flex: 1;
+            padding: var(--space-lg);
+            border-radius: var(--radius-lg);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all var(--transition-fast);
+        }
+
+        .results-btn.primary {
+            background: var(--quiz-primary, var(--accent));
+            color: white;
+        }
+
+        .results-btn.secondary {
+            background: var(--bg-primary);
+            color: var(--quiz-text, var(--text-primary));
+            border: 2px solid var(--quiz-option-border, var(--border));
+        }
+
+        .results-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* ==========================================
+           Toast
+           ========================================== */
+        .toast {
+            position: fixed;
+            bottom: var(--space-xl);
+            right: var(--space-xl);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            padding: var(--space-md) var(--space-xl);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all var(--transition-normal);
+            z-index: var(--z-toast);
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-color: var(--success);
+            background: var(--success-bg);
+        }
+
+        .toast.error {
+            border-color: var(--error);
+            background: var(--error-bg);
+        }
+
+        /* ==========================================
+           Scrollbar
+           ========================================== */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* ==========================================
+           Responsive
+           ========================================== */
+        @media (max-width: 1400px) {
+            .app-container {
+                grid-template-columns: 280px 1fr 300px;
+            }
+        }
+
+        @media (max-width: 1100px) {
+            .app-container {
+                grid-template-columns: 260px 1fr;
+            }
+            
+            .preview-panel {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .header-stats {
+                display: none;
+            }
+            
+            .header {
+                padding: var(--space-md);
+            }
+            
+            .editor-panel {
+                padding: var(--space-lg);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .quiz-title {
+                font-size: 1.4rem;
+            }
+            
+            .quiz-question-text {
+                font-size: 1.1rem;
+            }
+            
+            .quiz-option {
+                padding: var(--space-md);
+                font-size: 0.95rem;
+            }
+            
+            .results-score {
+                font-size: 4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">K</div>
+            <div class="logo-text">KTZ<span>Pro</span></div>
+        </div>
+        
+            <div class="header-stats">
+            <div class="stat-item">
+                <span class="stat-label">Perguntas:</span>
+                <span class="stat-value" id="statQuestions">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Alternativas:</span>
+                <span class="stat-value" id="statAlts">0</span>
+            </div>
+        </div>
+        
+        <div class="header-actions">
+            <button class="btn btn-danger" id="newQuizBtn" title="Limpar tudo e criar novo quiz">
+                Novo Quiz
+            </button>
+            <button class="btn btn-secondary" id="previewBtn">
+                Visualizar Quiz
+            </button>
+            <button class="btn btn-primary" id="exportBtn">
+                Exportar Quiz
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-title">
+                    Perguntas
+                    <span class="badge" id="qCount">0</span>
+                </div>
+            </div>
+            <div class="questions-list" id="questionsList"></div>
+            <div class="sidebar-footer">
+                <button class="btn btn-primary" style="width: 100%;" id="addQBtn">
+                    ➕ Adicionar Pergunta
+                </button>
+            </div>
+        </aside>
+
+        <!-- Editor -->
+        <section class="editor-panel">
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState">
+                <div class="empty-icon">✏️</div>
+                <h2 class="empty-title">Nenhuma pergunta criada</h2>
+                <p class="empty-text">Clique no botão abaixo para criar sua primeira pergunta de quiz</p>
+                <button class="btn btn-primary" id="createFirstBtn">
+                    ➕ Criar Primeira Pergunta
+                </button>
+            </div>
+
+            <!-- Editor Content -->
+            <div class="editor-content" id="editorContent" style="display: none;">
+                <!-- Question -->
+                <div class="form-section">
+                    <label class="form-label">Pergunta</label>
+                    <textarea class="form-textarea" id="qInput" placeholder="Digite sua pergunta..."></textarea>
+                </div>
+
+                <!-- Alternatives -->
+                <div class="form-section">
+                    <label class="form-label">Alternativas</label>
+                    <div class="alternatives-list" id="altsList"></div>
+                    <button class="btn btn-secondary" style="width: 100%; margin-top: 16px;" id="addAltBtn">
+                        ➕ Adicionar Alternativa
+                    </button>
+                </div>
+
+                <!-- Templates -->
+                <div class="templates-section">
+                    <label class="form-label">Temas Visuais</label>
+                    <div class="templates-grid" id="templatesGrid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Preview -->
+        <aside class="preview-panel">
+            <div class="preview-header">
+                <div class="preview-title">
+                    Preview
+                    <span class="preview-badge">LIVE</span>
+                </div>
+            </div>
+            <div class="preview-content">
+                <div class="preview-card" id="previewCard">
+                    <div class="preview-question">
+                        <div class="preview-question-text" id="previewQText">
+                            Sua pergunta aparecerá aqui...
+                        </div>
+                        <div class="preview-options" id="previewOpts"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Quiz Modal -->
+    <div class="quiz-overlay" id="quizOverlay">
+        <div class="quiz-container">
+            <div class="quiz-card" id="quizCard">
+                <div class="quiz-header">
+                    <div class="quiz-header-top">
+                        <h1 class="quiz-title">Quiz Interativo</h1>
+                        <div class="quiz-layout-toggle">
+                            <button class="layout-btn active" id="layoutListBtn" onclick="app.setQuizLayout('list')" title="Lista">☰</button>
+                            <button class="layout-btn" id="layoutGridBtn" onclick="app.setQuizLayout('grid')" title="Grade">⊞</button>
+                        </div>
+                    </div>
+                    <div class="quiz-progress">
+                        <div class="progress-dots" id="progressDots"></div>
+                        <span class="progress-text" id="progressText">1 / 10</span>
+                    </div>
+                </div>
+                <div class="quiz-body" id="quizBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <span id="toastMsg"></span>
+    </div>
+
+    <script>
+        /* ==========================================
+           KTZPro Pro - Main Application
+           ========================================== */
+        class KTZPro {
+            constructor() {
+                this.questions = [];
+                this.currentIndex = -1;
+                this.selectedStyle = 0;
+                this.maxQuestions = 50;
+                this.quizIndex = 0;
+                this.quizScore = 0;
+                this.quizLayout = 'list';
+                this.answerLocked = false;
+                
+                // Generate templates
+                this.templates = this.generateTemplates();
+                
+                // Initialize
+                this.init();
+            }
+
+            /* ==========================================
+               Template Generator - 400+ Styles
+               ========================================== */
+            generateTemplates() {
+                const templates = [];
+                const letters = ['A','B','C','D','E','F'];
+                
+                // Helper: Calculate contrast and return appropriate text color
+                const getContrastColor = (bg) => {
+                    if (!bg || bg === 'transparent') return '#ffffff';
+                    
+                    // Handle gradients
+                    if (bg.includes('gradient')) {
+                        return '#ffffff';
+                    }
+                    
+                    // Handle hex colors
+                    if (bg.startsWith('#')) {
+                        let hex = bg.replace('#', '');
+                        if (hex.length === 3) {
+                            hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+                        }
+                        const r = parseInt(hex.substr(0, 2), 16);
+                        const g = parseInt(hex.substr(2, 2), 16);
+                        const b = parseInt(hex.substr(4, 2), 16);
+                        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+                        return brightness > 128 ? '#1a1a1a' : '#ffffff';
+                    }
+                    
+                    return '#ffffff';
+                };
+
+                // Category: Neon & Cyberpunk (48)
+                const neons = [
+                    { name: 'Neon Roxo', bg: '#0a0a0f', primary: '#a855f7', icon: '💜' },
+                    { name: 'Neon Rosa', bg: '#0f0a14', primary: '#ec4899', icon: '💗' },
+                    { name: 'Neon Verde', bg: '#001a0a', primary: '#22c55e', icon: '💚' },
+                    { name: 'Neon Azul', bg: '#001a2a', primary: '#3b82f6', icon: '💙' },
+                    { name: 'Cyberpunk', bg: '#000000', primary: '#ff0080', icon: '🤖' },
+                    { name: 'Holográfico', bg: '#0a0a0f', primary: '#00ffff', icon: '🔮' },
+                    { name: 'Matrix', bg: '#000800', primary: '#00ff00', icon: '💻' },
+                    { name: 'Futurista', bg: '#050510', primary: '#6366f1', icon: '🚀' },
+                    { name: 'Laser Roxo', bg: '#100818', primary: '#e879f9', icon: '✨' },
+                    { name: 'Laser Verde', bg: '#081810', primary: '#4ade80', icon: '🌿' },
+                    { name: 'Plasma Rosa', bg: '#1a0814', primary: '#f472b6', icon: '🌸' },
+                    { name: 'Arco Neon', bg: '#0a050f', primary: '#ff00ff', icon: '🌈' }
+                ];
+                neons.forEach((t, i) => {
+                    const text = getContrastColor(t.bg);
+                    templates.push({
+                        id: i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.primary,
+                            optBg: t.bg + 'dd', optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Minimalist Elegant (48)
+                const minimalists = [
+                    { name: 'Branco Puro', bg: '#ffffff', primary: '#000000', icon: '⬜' },
+                    { name: 'Preto Profundo', bg: '#000000', primary: '#ffffff', icon: '⬛' },
+                    { name: 'Cinza Gelo', bg: '#f8f9fa', primary: '#6c757d', icon: '◻️' },
+                    { name: 'Off-White', bg: '#faf9f6', primary: '#8b7355', icon: '🟤' },
+                    { name: 'Bege Areia', bg: '#f5f0e6', primary: '#a0522d', icon: '🏜️' },
+                    { name: 'Rosa Blush', bg: '#fdf2f8', primary: '#ec4899', icon: '🌷' },
+                    { name: 'Azul Céu', bg: '#eff6ff', primary: '#3b82f6', icon: '🌤️' },
+                    { name: 'Verde Menta', bg: '#f0fdf4', primary: '#22c55e', icon: '🌱' },
+                    { name: 'Lavanda', bg: '#faf5ff', primary: '#a855f7', icon: '💜' },
+                    { name: 'Pêssego', bg: '#fff7ed', primary: '#ea580c', icon: '🍑' },
+                    { name: 'Sage', bg: '#f5f5f4', primary: '#78716c', icon: '🌿' },
+                    { name: 'Champagne', bg: '#fdfbf7', primary: '#c9a962', icon: '🥂' }
+                ];
+                minimalists.forEach((t, i) => {
+                    const text = getContrastColor(t.bg);
+                    templates.push({
+                        id: 12 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.primary,
+                            optBg: t.bg === '#ffffff' ? '#f5f5f5' : t.bg + '22',
+                            optBorder: t.bg === '#ffffff' ? '#e5e5e5' : t.primary + '33',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Gradients Extreme (48)
+                const gradients = [
+                    { name: 'Aurora', bg: 'linear-gradient(135deg, #667eea, #764ba2, #f093fb)', primary: '#ffffff', icon: '🌌' },
+                    { name: 'Pôr do Sol', bg: 'linear-gradient(135deg, #ff6b6b, #feca57, #ff9ff3)', primary: '#ffffff', icon: '🌅' },
+                    { name: 'Oceano', bg: 'linear-gradient(180deg, #0077b6, #00b4d8, #90e0ef)', primary: '#ffffff', icon: '🌊' },
+                    { name: 'Floresta', bg: 'linear-gradient(180deg, #064e3b, #059669, #34d399)', primary: '#ffffff', icon: '🌲' },
+                    { name: 'Café', bg: 'linear-gradient(135deg, #3d2c1f, #6b4423, #a67c52)', primary: '#f5deb3', icon: '☕' },
+                    { name: 'Neve', bg: 'linear-gradient(180deg, #e0e7ff, #c7d2fe, #a5b4fc)', primary: '#4338ca', icon: '❄️' },
+                    { name: 'Tropical', bg: 'linear-gradient(135deg, #06b6d4, #84cc16, #f59e0b)', primary: '#ffffff', icon: '🌴' },
+                    { name: 'Vulcão', bg: 'linear-gradient(180deg, #1a0a0a, #991b1b, #ef4444)', primary: '#fca5a5', icon: '🌋' },
+                    { name: 'Cosmos', bg: 'linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95)', primary: '#c4b5fd', icon: '🌌' },
+                    { name: 'Deserto', bg: 'linear-gradient(135deg, #78350f, #d97706, #fbbf24)', primary: '#ffffff', icon: '🏜️' },
+                    { name: 'Gelo', bg: 'linear-gradient(135deg, #0c4a6e, #0891b2, #22d3ee)', primary: '#a5f3fc', icon: '🧊' },
+                    { name: 'Amendoeira', bg: 'linear-gradient(135deg, #fef3c7, #fde68a, #fcd34d)', primary: '#92400e', icon: '🌾' }
+                ];
+                gradients.forEach((t, i) => {
+                    const bgColors = t.bg.match(/#[a-fA-F0-9]{6}/g) || ['#000000'];
+                    const avgColor = bgColors[Math.floor(bgColors.length / 2)];
+                    const text = getContrastColor(avgColor);
+                    templates.push({
+                        id: 24 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.primary,
+                            optBg: 'rgba(255,255,255,0.15)', optBorder: 'rgba(255,255,255,0.3)',
+                            letter: text, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Retro & Vintage (48)
+                const retro = [
+                    { name: 'Sépia', bg: '#f4ecd8', primary: '#8b4513', icon: '📜' },
+                    { name: 'Papel Antigo', bg: '#f5f0e1', primary: '#6b4423', icon: '📄' },
+                    { name: 'Giz Escolar', bg: '#2d4a3a', primary: '#a8e6cf', icon: '📋' },
+                    { name: 'Lousa Preta', bg: '#1a1a1a', primary: '#ffd700', icon: '◼️' },
+                    { name: 'Quadrinhos', bg: '#fff8dc', primary: '#dc2626', icon: '💬' },
+                    { name: 'Marmorizado', bg: '#f5f5f5', primary: '#9ca3af', icon: '✨' },
+                    { name: 'Postal', bg: '#f5e6d3', primary: '#7a6352', icon: '📮' },
+                    { name: 'Filme Antigo', bg: '#1a1a1a', primary: '#d4a574', icon: '🎬' },
+                    { name: 'Jornal 1920', bg: '#f0ebe1', primary: '#333333', icon: '📰' },
+                    { name: 'Mapa Antigo', bg: '#f4e4c1', primary: '#8d6e63', icon: '🗺️' },
+                    { name: 'Receita', bg: '#faf6f1', primary: '#c41e3a', icon: '🍝' },
+                    { name: 'VHS', bg: '#1a1a2e', primary: '#ff0080', icon: '📼' }
+                ];
+                retro.forEach((t, i) => {
+                    const text = getContrastColor(t.bg);
+                    templates.push({
+                        id: 36 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.primary,
+                            optBg: t.bg === '#ffffff' ? '#f8f8f8' : t.bg + 'cc',
+                            optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Natural (48)
+                const naturais = [
+                    { name: 'Aurora Boreal', bg: '#0a1628', primary: '#22d3ee', icon: '🌌' },
+                    { name: 'Floresta', bg: '#0a1f0a', primary: '#4ade80', icon: '🌲' },
+                    { name: 'Oceano', bg: '#0a1628', primary: '#0ea5e9', icon: '🌊' },
+                    { name: 'Deserto', bg: '#1a1000', primary: '#f59e0b', icon: '🏜️' },
+                    { name: 'Noite', bg: '#0a0a14', primary: '#818cf8', icon: '◆' },
+                    { name: 'Caatinga', bg: '#2d1f0a', primary: '#ca8a04', icon: '🌵' },
+                    { name: 'Savana', bg: '#1a150a', primary: '#d97706', icon: '◆' },
+                    { name: 'Tundra', bg: '#1a2028', primary: '#94a3b8', icon: '❄️' },
+                    { name: 'Coral', bg: '#1a0f0f', primary: '#f472b6', icon: '🪸' },
+                    { name: 'Cachoeira', bg: '#0a1a1a', primary: '#06b6d4', icon: '💧' },
+                    { name: 'Nascer Sol', bg: '#1a0a00', primary: '#fb923c', icon: '🌄' },
+                    { name: 'Lua Cheia', bg: '#1a1a1a', primary: '#e2e8f0', icon: '🌕' }
+                ];
+                naturais.forEach((t, i) => {
+                    templates.push({
+                        id: 48 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: '#ffffff', primary: t.primary,
+                            optBg: t.bg + 'dd', optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Artistic (48)
+                const artisticos = [
+                    { name: 'Picasso', bg: '#f8f8f8', primary: '#e11d48', icon: '◆' },
+                    { name: 'Van Gogh', bg: '#1e3a5f', primary: '#fbbf24', icon: '🌻' },
+                    { name: 'Warhol', bg: '#ffeb3b', primary: '#e91e63', icon: '◆' },
+                    { name: 'Haring', bg: '#000000', primary: '#ff6b6b', icon: '💃' },
+                    { name: 'Banksy', bg: '#f5f5f5', primary: '#1a1a1a', icon: '🎭' },
+                    { name: 'Monet', bg: '#e8f4e8', primary: '#4caf50', icon: '🪷' },
+                    { name: 'Da Vinci', bg: '#faf3e0', primary: '#6b4423', icon: '🖼️' },
+                    { name: 'Kandinsky', bg: '#1a1a2e', primary: '#f59e0b', icon: '⭕' },
+                    { name: 'Mondrian', bg: '#f5f5f5', primary: '#2563eb', icon: '🔲' },
+                    { name: 'Escher', bg: '#ffffff', primary: '#333333', icon: '◆' },
+                    { name: 'Rothko', bg: '#2c1e1e', primary: '#dc2626', icon: '🔴' },
+                    { name: 'Hirst', bg: '#1a1a1a', primary: '#ff69b4', icon: '💎' }
+                ];
+                artisticos.forEach((t, i) => {
+                    const text = getContrastColor(t.bg);
+                    templates.push({
+                        id: 60 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.primary,
+                            optBg: t.bg === '#ffffff' ? '#f5f5f5' : t.bg + 'cc',
+                            optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Geek & Tech (48)
+                const geeks = [
+                    { name: 'Terminal', bg: '#0c0c0c', primary: '#00ff00', icon: '💻' },
+                    { name: 'Hacker', bg: '#000000', primary: '#00ff00', icon: '🔓' },
+                    { name: 'Steam', bg: '#1b2838', primary: '#66c0f4', icon: '🎮' },
+                    { name: 'Discord', bg: '#36393f', primary: '#5865f2', icon: '💬' },
+                    { name: 'GitHub', bg: '#0d1117', primary: '#58a6ff', icon: '🐙' },
+                    { name: 'VS Code', bg: '#1e1e1e', primary: '#007acc', icon: '◆' },
+                    { name: 'AWS', bg: '#232f3e', primary: '#ff9900', icon: '☁️' },
+                    { name: 'Stripe', bg: '#635bff', primary: '#ffffff', icon: '💳' },
+                    { name: 'Figma', bg: '#1e1e1e', primary: '#f24e1e', icon: '✏️' },
+                    { name: 'YouTube', bg: '#0f0f0f', primary: '#ff0000', icon: '▶️' },
+                    { name: 'TikTok', bg: '#000000', primary: '#00f2ea', icon: '🎵' },
+                    { name: 'Spotify', bg: '#1db954', primary: '#191414', icon: '🎧' }
+                ];
+                geeks.forEach((t, i) => {
+                    templates.push({
+                        id: 72 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: '#ffffff', primary: t.primary,
+                            optBg: t.bg + 'dd', optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Dark Elegant (48)
+                const darkElegant = [
+                    { name: 'Dark Roxo', bg: '#0f0a1a', primary: '#a855f7', icon: '💜' },
+                    { name: 'Dark Rosa', bg: '#1a0a14', primary: '#f472b6', icon: '🌸' },
+                    { name: 'Dark Verde', bg: '#0a1a0f', primary: '#4ade80', icon: '🌿' },
+                    { name: 'Dark Azul', bg: '#0a0f1a', primary: '#3b82f6', icon: '💙' },
+                    { name: 'Dark Laranja', bg: '#1a0f00', primary: '#fb923c', icon: '🟠' },
+                    { name: 'Dark Amarelo', bg: '#1a1a00', primary: '#facc15', icon: '🟡' },
+                    { name: 'Dark Vermelho', bg: '#1a0000', primary: '#ef4444', icon: '🔴' },
+                    { name: 'Dark Ciano', bg: '#001a1a', primary: '#22d3ee', icon: '🔵' },
+                    { name: 'Dark Rosa Choque', bg: '#1a0014', primary: '#ff0080', icon: '💗' },
+                    { name: 'Dark Índigo', bg: '#0a0a1a', primary: '#818cf8', icon: '🔷' },
+                    { name: 'Dark Esmeralda', bg: '#001a10', primary: '#34d399', icon: '💚' },
+                    { name: 'Dark Coral', bg: '#1a0a0a', primary: '#fb7185', icon: '🩷' }
+                ];
+                darkElegant.forEach((t, i) => {
+                    templates.push({
+                        id: 84 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: '#ffffff', primary: t.primary,
+                            optBg: t.bg + 'dd', optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Pastel Soft (48)
+                const pastels = [
+                    { name: 'Pastel Rosa', bg: '#fdf2f8', primary: '#f472b6', icon: '🌸' },
+                    { name: 'Pastel Azul', bg: '#eff6ff', primary: '#60a5fa', icon: '💙' },
+                    { name: 'Pastel Verde', bg: '#f0fdf4', primary: '#86efac', icon: '🌿' },
+                    { name: 'Pastel Lilás', bg: '#faf5ff', primary: '#c084fc', icon: '💜' },
+                    { name: 'Pastel Amarelo', bg: '#fefce8', primary: '#fde047', icon: '🌼' },
+                    { name: 'Pastel Laranja', bg: '#fff7ed', primary: '#fdba74', icon: '🍊' },
+                    { name: 'Pastel Coral', bg: '#fff1f2', primary: '#fda4af', icon: '🩷' },
+                    { name: 'Pastel Menta', bg: '#ecfdf5', primary: '#6ee7b7', icon: '🌱' },
+                    { name: 'Pastel Lavanda', bg: '#f5f3ff', primary: '#c4b5fd', icon: '💐' },
+                    { name: 'Pastel Pêssego', bg: '#fef7ed', primary: '#fdba74', icon: '🍑' },
+                    { name: 'Pastel Aqua', bg: '#ecfeff', primary: '#67e8f9', icon: '💧' },
+                    { name: 'Pastel Ameixa', bg: '#fdf4ff', primary: '#e879f9', icon: '🪻' }
+                ];
+                pastels.forEach((t, i) => {
+                    const text = getContrastColor(t.bg);
+                    templates.push({
+                        id: 96 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.primary,
+                            optBg: t.bg === '#ffffff' ? '#fafafa' : t.bg,
+                            optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Bold & Vibrant (48)
+                const bold = [
+                    { name: 'Bold Vermelho', bg: '#dc2626', primary: '#ffffff', icon: '🔴' },
+                    { name: 'Bold Azul', bg: '#2563eb', primary: '#ffffff', icon: '🔵' },
+                    { name: 'Bold Verde', bg: '#16a34a', primary: '#ffffff', icon: '🟢' },
+                    { name: 'Bold Roxo', bg: '#9333ea', primary: '#ffffff', icon: '🟣' },
+                    { name: 'Bold Laranja', bg: '#ea580c', primary: '#ffffff', icon: '🟠' },
+                    { name: 'Bold Rosa', bg: '#db2777', primary: '#ffffff', icon: '💗' },
+                    { name: 'Bold Ciano', bg: '#0891b2', primary: '#ffffff', icon: '🔷' },
+                    { name: 'Bold Amarelo', bg: '#ca8a04', primary: '#ffffff', icon: '🟡' },
+                    { name: 'Bold Índigo', bg: '#4f46e5', primary: '#ffffff', icon: '🔶' },
+                    { name: 'Bold Esmeralda', bg: '#059669', primary: '#ffffff', icon: '💚' },
+                    { name: 'Bold Fúcsia', bg: '#c026d3', primary: '#ffffff', icon: '🩷' },
+                    { name: 'Bold Âmbar', bg: '#d97706', primary: '#ffffff', icon: '🟠' }
+                ];
+                bold.forEach((t, i) => {
+                    const text = getContrastColor(t.bg);
+                    templates.push({
+                        id: 108 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.bg,
+                            optBg: t.primary + '22', optBorder: 'rgba(255,255,255,0.3)',
+                            letter: text, primaryDark: t.bg, primaryLight: t.bg
+                        }
+                    });
+                });
+
+                // Category: Nature (48)
+                const nature = [
+                    { name: 'Floresta Viva', bg: '#14532d', primary: '#4ade80', icon: '🌲' },
+                    { name: 'Oceano Profundo', bg: '#082f49', primary: '#38bdf8', icon: '🌊' },
+                    { name: 'Deserto Calor', bg: '#451a03', primary: '#fbbf24', icon: '🏜️' },
+                    { name: 'Céu Limpo', bg: '#0c4a6e', primary: '#7dd3fc', icon: '☁️' },
+                    { name: 'Terra', bg: '#3f2c1f', primary: '#a8a29e', icon: '🪨' },
+                    { name: 'Mar Profundo', bg: '#0c3228', primary: '#2dd4bf', icon: '🫧' },
+                    { name: 'Manhã', bg: '#1e1b18', primary: '#fb923c', icon: '🌅' },
+                    { name: 'Noite Estrelada', bg: '#020617', primary: '#a5b4fc', icon: '✨' },
+                    { name: 'Aurora', bg: '#0f172a', primary: '#818cf8', icon: '🌌' },
+                    { name: 'Pôr do Sol', bg: '#1c1917', primary: '#fb923c', icon: '🌇' },
+                    { name: 'Neve', bg: '#f0f9ff', primary: '#0284c7', icon: '❄️' },
+                    { name: 'Chuva', bg: '#1e293b', primary: '#94a3b8', icon: '🌧️' }
+                ];
+                nature.forEach((t, i) => {
+                    templates.push({
+                        id: 120 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: '#ffffff', primary: t.primary,
+                            optBg: t.bg + 'dd', optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Food & Drink (32)
+                const food = [
+                    { name: 'Café', bg: '#3f2c1f', primary: '#d4a574', icon: '☕' },
+                    { name: 'Vinho', bg: '#1a0a0a', primary: '#be123c', icon: '🍷' },
+                    { name: 'Cerveja', bg: '#f59e0b', primary: '#78350f', icon: '🍺' },
+                    { name: 'Suco', bg: '#f97316', primary: '#ffffff', icon: '🧃' },
+                    { name: 'Chocolate', bg: '#2c1810', primary: '#a16207', icon: '🍫' },
+                    { name: 'Morango', bg: '#831843', primary: '#f9a8d4', icon: '🍓' },
+                    { name: 'Limão', bg: '#fef9c3', primary: '#a16207', icon: '🍋' },
+                    { name: 'Abacate', bg: '#14532d', primary: '#86efac', icon: '🥑' }
+                ];
+                food.forEach((t, i) => {
+                    const text = getContrastColor(t.bg);
+                    templates.push({
+                        id: 132 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.primary,
+                            optBg: t.bg + 'dd', optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Music & Entertainment (32)
+                const music = [
+                    { name: 'Vinil', bg: '#1a1a1a', primary: '#a8a29e', icon: '📀' },
+                    { name: 'Karaokê', bg: '#0f0f23', primary: '#f43f5e', icon: '🎤' },
+                    { name: 'Concert', bg: '#1e1b2e', primary: '#a855f7', icon: '🎸' },
+                    { name: 'Cinema', bg: '#000000', primary: '#fbbf24', icon: '🎬' },
+                    { name: 'Podcast', bg: '#1f2937', primary: '#10b981', icon: '🎙️' },
+                    { name: 'Jazz', bg: '#1c1917', primary: '#d4a574', icon: '🎷' },
+                    { name: 'Rock', bg: '#000000', primary: '#ef4444', icon: '🎸' },
+                    { name: 'Festival', bg: '#1e3a5f', primary: '#f59e0b', icon: '🎪' }
+                ];
+                music.forEach((t, i) => {
+                    templates.push({
+                        id: 140 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: '#ffffff', primary: t.primary,
+                            optBg: t.bg + 'dd', optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Space & Universe (24)
+                const space = [
+                    { name: 'Galáxia', bg: '#0a0a1a', primary: '#c4b5fd', icon: '🌌' },
+                    { name: 'Nebulosa', bg: '#1a0a2e', primary: '#f472b6', icon: '🌫️' },
+                    { name: 'Estrela', bg: '#0a0a14', primary: '#fef08a', icon: '◆' },
+                    { name: 'Planeta', bg: '#1a1a0a', primary: '#fb923c', icon: '🪐' },
+                    { name: 'Cometa', bg: '#0a1428', primary: '#22d3ee', icon: '☄️' },
+                    { name: 'Buraco Negro', bg: '#000000', primary: '#8b5cf6', icon: '🕳️' },
+                    { name: 'Aurora Estelar', bg: '#0a1428', primary: '#a78bfa', icon: '🌌' },
+                    { name: 'Lua', bg: '#1a1a1a', primary: '#e5e7eb', icon: '🌙' },
+                    { name: 'Sol', bg: '#1a1400', primary: '#fbbf24', icon: '☀️' },
+                    { name: 'Marte', bg: '#1a0a00', primary: '#ef4444', icon: '🔴' },
+                    { name: 'Saturno', bg: '#1a140a', primary: '#fbbf24', icon: '🪐' },
+                    { name: 'Andrômeda', bg: '#0a0a14', primary: '#818cf8', icon: '🌀' },
+                    { name: 'Vía Láctea', bg: '#050510', primary: '#c4b5fd', icon: '✨' },
+                    { name: 'Pulsar', bg: '#001a1a', primary: '#22d3ee', icon: '⚡' },
+                    { name: 'Supernova', bg: '#1a0505', primary: '#fb923c', icon: '💥' },
+                    { name: 'Astroide', bg: '#141410', primary: '#a8a29e', icon: '☄️' }
+                ];
+                space.forEach((t, i) => {
+                    templates.push({
+                        id: 148 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: '#ffffff', primary: t.primary,
+                            optBg: t.bg + 'dd', optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Seasons (24)
+                const seasons = [
+                    { name: 'Primavera Rosa', bg: '#fdf2f8', primary: '#ec4899', icon: '🌸' },
+                    { name: 'Verão', bg: '#fef9c3', primary: '#ea580c', icon: '☀️' },
+                    { name: 'Outono', bg: '#451a03', primary: '#f97316', icon: '🍂' },
+                    { name: 'Inverno', bg: '#f0f9ff', primary: '#0284c7', icon: '❄️' },
+                    { name: 'Floração', bg: '#faf5ff', primary: '#a855f7', icon: '🌺' },
+                    { name: 'Chuva de Prata', bg: '#1e293b', primary: '#94a3b8', icon: '🌧️' },
+                    { name: 'Neve Caen', bg: '#e0f2fe', primary: '#0369a1', icon: '🌨️' },
+                    { name: 'Calor Extremo', bg: '#1c1917', primary: '#fbbf24', icon: '🔥' },
+                    { name: 'Tarde Quente', bg: '#1c1a0a', primary: '#f59e0b', icon: '🌇' },
+                    { name: 'Manhã Fria', bg: '#1e3a5f', primary: '#7dd3fc', icon: '🌄' },
+                    { name: 'Entardecer', bg: '#1c1917', primary: '#fb7185', icon: '🌆' },
+                    { name: 'Noite de Inverno', bg: '#0f172a', primary: '#94a3b8', icon: '🌙' },
+                    { name: 'Brisa Primaveril', bg: '#f0fdf4', primary: '#86efac', icon: '🌬️' },
+                    { name: 'Tempestade', bg: '#1e1b18', primary: '#94a3b8', icon: '⛈️' },
+                    { name: 'Seca', bg: '#78350f', primary: '#fbbf24', icon: '🏜️' },
+                    { name: 'Geada', bg: '#f1f5f9', primary: '#64748b', icon: '霜' }
+                ];
+                seasons.forEach((t, i) => {
+                    const text = getContrastColor(t.bg);
+                    templates.push({
+                        id: 164 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.primary,
+                            optBg: t.bg === '#ffffff' || t.bg === '#f0f9ff' || t.bg === '#f1f5f9' || t.bg === '#e0f2fe' ? '#f8f8f8' : t.bg + 'cc',
+                            optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Abstract & Geometric (24)
+                const abstract = [
+                    { name: 'Cubismo', bg: '#1a1a2e', primary: '#ef4444', icon: '📐' },
+                    { name: 'OP Art', bg: '#ffffff', primary: '#000000', icon: '⭕' },
+                    { name: 'Dots', bg: '#1a1a1a', primary: '#fbbf24', icon: '◉' },
+                    { name: 'Stripes', bg: '#f5f5f5', primary: '#2563eb', icon: '📏' },
+                    { name: 'Mosaic', bg: '#1e3a5f', primary: '#22d3ee', icon: '🔷' },
+                    { name: 'Hexagon', bg: '#0a1a1a', primary: '#4ade80', icon: '⬡' },
+                    { name: 'Triangle', bg: '#1a0a14', primary: '#f472b6', icon: '🔺' },
+                    { name: 'Circle', bg: '#0f0f23', primary: '#a855f7', icon: '⭁' },
+                    { name: 'Grid', bg: '#0a0a0a', primary: '#22d3ee', icon: '▦' },
+                    { name: 'Waves', bg: '#0a1428', primary: '#818cf8', icon: '〰️' },
+                    { name: 'Fractal', bg: '#0a0a14', primary: '#4ade80', icon: '🔮' },
+                    { name: 'Spiral', bg: '#1a0a0a', primary: '#f43f5e', icon: '🌀' },
+                    { name: 'Tartan', bg: '#1a1a1a', primary: '#ef4444', icon: '🟥' },
+                    { name: 'Argyle', bg: '#f5f5f5', primary: '#dc2626', icon: '🔷' },
+                    { name: 'Polka', bg: '#faf5ff', primary: '#a855f7', icon: '◉' },
+                    { name: 'Zigzag', bg: '#fef9c3', primary: '#ca8a04', icon: '⚡' }
+                ];
+                abstract.forEach((t, i) => {
+                    const text = getContrastColor(t.bg);
+                    templates.push({
+                        id: 180 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.primary,
+                            optBg: t.bg === '#ffffff' ? '#f5f5f5' : t.bg + 'cc',
+                            optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Sports & Fitness (24)
+                const sports = [
+                    { name: 'Futebol', bg: '#14532d', primary: '#22c55e', icon: '⚽' },
+                    { name: 'Basquete', bg: '#1a1a1a', primary: '#f97316', icon: '🏀' },
+                    { name: 'Vôlei', bg: '#0c4a6e', primary: '#fbbf24', icon: '🏐' },
+                    { name: 'Tênis', bg: '#1a1a1a', primary: '#22c55e', icon: '🎾' },
+                    { name: 'Natação', bg: '#0c4a6e', primary: '#38bdf8', icon: '🏊' },
+                    { name: 'Ciclismo', bg: '#1a1a0a', primary: '#f59e0b', icon: '🚴' },
+                    { name: 'Corrida', bg: '#1a0505', primary: '#ef4444', icon: '🏃' },
+                    { name: 'Musculação', bg: '#1a1a1a', primary: '#dc2626', icon: '💪' },
+                    { name: 'Yoga', bg: '#f0fdf4', primary: '#22c55e', icon: '🧘' },
+                    { name: 'Boxe', bg: '#1a0000', primary: '#f43f5e', icon: '🥊' },
+                    { name: 'Skate', bg: '#0a1428', primary: '#f97316', icon: '🛹' },
+                    { name: 'Surf', bg: '#0c4a6e', primary: '#22d3ee', icon: '🏄' },
+                    { name: 'Escalada', bg: '#1a1410', primary: '#a8a29e', icon: '🧗' },
+                    { name: 'Golfe', bg: '#14532d', primary: '#ffffff', icon: '⛳' },
+                    { name: 'Rugby', bg: '#14532d', primary: '#fbbf24', icon: '🏉' },
+                    { name: 'Hockey', bg: '#1a1a1a', primary: '#60a5fa', icon: '🏒' }
+                ];
+                sports.forEach((t, i) => {
+                    const text = getContrastColor(t.bg);
+                    templates.push({
+                        id: 196 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.primary,
+                            optBg: t.bg + 'dd', optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Zodiac & Mystical (24)
+                const zodiac = [
+                    { name: 'Áries', bg: '#dc2626', primary: '#ffffff', icon: '♈' },
+                    { name: 'Touro', bg: '#14532d', primary: '#ffffff', icon: '♉' },
+                    { name: 'Gêmeos', bg: '#fef9c3', primary: '#ca8a04', icon: '♊' },
+                    { name: 'Câncer', bg: '#1e3a5f', primary: '#c4b5fd', icon: '♋' },
+                    { name: 'Leão', bg: '#f59e0b', primary: '#ffffff', icon: '♌' },
+                    { name: 'Virgem', bg: '#78350f', primary: '#fbbf24', icon: '♍' },
+                    { name: 'Libra', bg: '#6b21a8', primary: '#f472b6', icon: '♎' },
+                    { name: 'Escorpião', bg: '#0a0a0a', primary: '#dc2626', icon: '♏' },
+                    { name: 'Sagitário', bg: '#1a365d', primary: '#fbbf24', icon: '♐' },
+                    { name: 'Capricórnio', bg: '#1c1917', primary: '#a8a29e', icon: '♑' },
+                    { name: 'Aquário', bg: '#0c4a6e', primary: '#22d3ee', icon: '♒' },
+                    { name: 'Peixes', bg: '#1e3a5f', primary: '#a78bfa', icon: '♓' },
+                    { name: 'Oráculo', bg: '#1a0a2e', primary: '#c4b5fd', icon: '🔮' },
+                    { name: 'Tarô', bg: '#0a0a14', primary: '#fbbf24', icon: '🃏' },
+                    { name: 'Alquimia', bg: '#1a0505', primary: '#ef4444', icon: '⚗️' },
+                    { name: 'Runas', bg: '#1a1a1a', primary: '#e5e7eb', icon: 'ᚱ' }
+                ];
+                zodiac.forEach((t, i) => {
+                    templates.push({
+                        id: 212 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: '#ffffff', primary: t.primary,
+                            optBg: t.bg + 'dd', optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Typography & Fonts (24)
+                const typography = [
+                    { name: 'Serif Clássico', bg: '#faf3e0', primary: '#3f2c1f', icon: '🔤' },
+                    { name: 'Sans Clean', bg: '#f5f5f5', primary: '#1a1a1a', icon: 'Aa' },
+                    { name: 'Mono Tech', bg: '#0c0c0c', primary: '#00ff00', icon: '</>' },
+                    { name: 'Script Elegante', bg: '#fdf2f8', primary: '#be185d', icon: '𝒜' },
+                    { name: 'Display Bold', bg: '#1a1a1a', primary: '#ffffff', icon: 'B' },
+                    { name: 'Handwritten', bg: '#fffbeb', primary: '#78350f', icon: '✍' },
+                    { name: 'Stencil', bg: '#1a1a1a', primary: '#ef4444', icon: 'S' },
+                    { name: 'Graffiti', bg: '#0a0a0a', primary: '#f97316', icon: 'G' },
+                    { name: 'Art Déco', bg: '#1a1410', primary: '#d4a574', icon: '✦' },
+                    { name: 'Gótico', bg: '#1a0000', primary: '#dc2626', icon: '𝔊' },
+                    { name: 'Futurista', bg: '#0a0a14', primary: '#22d3ee', icon: 'F' },
+                    { name: 'Vintage', bg: '#f5f0e1', primary: '#6b4423', icon: 'V' },
+                    { name: 'Neon Letter', bg: '#0a0a0f', primary: '#ff0080', icon: 'N' },
+                    { name: 'Pixel', bg: '#1e1e1e', primary: '#22c55e', icon: '■' },
+                    { name: 'Brush', bg: '#1a1a1a', primary: '#f5f5f5', icon: '✎' },
+                    { name: 'Stencil Navy', bg: '#1e3a5f', primary: '#fbbf24', icon: 'S' }
+                ];
+                typography.forEach((t, i) => {
+                    const text = getContrastColor(t.bg);
+                    templates.push({
+                        id: 228 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.primary,
+                            optBg: t.bg === '#ffffff' || t.bg === '#f5f5f5' ? '#f0f0f0' : t.bg + 'cc',
+                            optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Luxury & Premium (24)
+                const luxury = [
+                    { name: 'Ouro', bg: '#1a1400', primary: '#fbbf24', icon: '◆' },
+                    { name: 'Prata', bg: '#1a1a1a', primary: '#c0c0c0', icon: '🥈' },
+                    { name: 'Bronze', bg: '#1a0f00', primary: '#cd7f32', icon: '🥉' },
+                    { name: 'Platinum', bg: '#e5e7eb', primary: '#6366f1', icon: '💎' },
+                    { name: 'Velvet', bg: '#1a0a14', primary: '#a855f7', icon: '🪻' },
+                    { name: 'Seda', bg: '#fdf2f8', primary: '#ec4899', icon: '🧶' },
+                    { name: 'Couro', bg: '#3f2c1f', primary: '#a16207', icon: '👜' },
+                    { name: 'Mármore', bg: '#f5f5f5', primary: '#6b7280', icon: '🟫' },
+                    { name: 'Cristal', bg: '#e0f2fe', primary: '#0284c7', icon: '💠' },
+                    { name: 'Pérola', bg: '#faf5ff', primary: '#a855f7', icon: '📿' },
+                    { name: 'Onyx', bg: '#0a0a0a', primary: '#e5e7eb', icon: '⬛' },
+                    { name: 'Rubi', bg: '#1a0505', primary: '#dc2626', icon: '💎' },
+                    { name: 'Esmeralda', bg: '#022c22', primary: '#34d399', icon: '💚' },
+                    { name: 'Safira', bg: '#1e3a5f', primary: '#38bdf8', icon: '💎' },
+                    { name: 'Diamante', bg: '#f8fafc', primary: '#94a3b8', icon: '💠' },
+                    { name: 'Champagne', bg: '#fdfbf7', primary: '#c9a962', icon: '🥂' }
+                ];
+                luxury.forEach((t, i) => {
+                    const text = getContrastColor(t.bg);
+                    templates.push({
+                        id: 244 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.primary,
+                            optBg: t.bg === '#ffffff' || t.bg === '#f8fafc' || t.bg === '#fdfbf7' || t.bg === '#e0f2fe' || t.bg === '#faf5ff' || t.bg === '#fdf2f8' || t.bg === '#f5f5f5' ? '#f0f0f0' : t.bg + 'cc',
+                            optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Street Art & Urban (24)
+                const street = [
+                    { name: 'Grafite', bg: '#0a0a0a', primary: '#f97316', icon: '◆' },
+                    { name: 'Spray', bg: '#1a1a1a', primary: '#22c55e', icon: '💨' },
+                    { name: 'Tag', bg: '#0a0a0a', primary: '#f43f5e', icon: '✏️' },
+                    { name: 'Mural', bg: '#1a0a0a', primary: '#fbbf24', icon: '🖼️' },
+                    { name: 'Estêncil', bg: '#f5f5f5', primary: '#1a1a1a', icon: '🎭' },
+                    { name: 'Pixel Art', bg: '#1e1e1e', primary: '#8b5cf6', icon: '🎮' },
+                    { name: 'Glitch', bg: '#0a0a14', primary: '#22d3ee', icon: '⚡' },
+                    { name: 'Retro Game', bg: '#202028', primary: '#f43f5e', icon: '👾' },
+                    { name: 'Arcade', bg: '#0a0a1a', primary: '#ff0080', icon: '🕹️' },
+                    { name: 'Comic Book', bg: '#fff8dc', primary: '#2563eb', icon: '💬' },
+                    { name: 'Manga', bg: '#f5f5f5', primary: '#dc2626', icon: '📖' },
+                    { name: 'Anime', bg: '#1e1b2e', primary: '#f472b6', icon: '✨' },
+                    { name: 'Hip Hop', bg: '#1a0a00', primary: '#f97316', icon: '🎤' },
+                    { name: 'Skate Park', bg: '#0a0a0a', primary: '#4ade80', icon: '🛹' },
+                    { name: 'Graffiti Roxo', bg: '#1a0a2e', primary: '#a855f7', icon: '💜' },
+                    { name: 'Urban Neon', bg: '#0a0a0f', primary: '#ff00ff', icon: '🌃' }
+                ];
+                street.forEach((t, i) => {
+                    const text = getContrastColor(t.bg);
+                    templates.push({
+                        id: 260 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.primary,
+                            optBg: t.bg === '#ffffff' || t.bg === '#f5f5f5' || t.bg === '#fff8dc' ? '#eeeeee' : t.bg + 'cc',
+                            optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Travel & World (24)
+                const travel = [
+                    { name: 'Paris', bg: '#fef3c7', primary: '#be185d', icon: '🗼' },
+                    { name: 'Tóquio', bg: '#1a1a1a', primary: '#f43f5e', icon: '🗾' },
+                    { name: 'Nova York', bg: '#0a0a0a', primary: '#ef4444', icon: '🗽' },
+                    { name: 'Londres', bg: '#1e3a5f', primary: '#be123c', icon: '🇬🇧' },
+                    { name: 'Brasil', bg: '#fef9c3', primary: '#16a34a', icon: '🇧🇷' },
+                    { name: 'Itália', bg: '#009432', primary: '#ffffff', icon: '🇮🇹' },
+                    { name: 'Egito', bg: '#c2956c', primary: '#1a1a1a', icon: '🏺' },
+                    { name: 'Índia', bg: '#f97316', primary: '#ffffff', icon: '🇮🇳' },
+                    { name: 'Japão', bg: '#f5f5f5', primary: '#dc2626', icon: '🇯🇵' },
+                    { name: 'Marrocos', bg: '#c2956c', primary: '#065f46', icon: '🇲🇦' },
+                    { name: 'Nordeste', bg: '#0c4a6e', primary: '#fbbf24', icon: '🌊' },
+                    { name: 'Alaska', bg: '#e0f2fe', primary: '#0284c7', icon: '❄️' },
+                    { name: 'Safari', bg: '#78350f', primary: '#fbbf24', icon: '◆' },
+                    { name: 'Montanha', bg: '#14532d', primary: '#f5f5f4', icon: '⛰️' },
+                    { name: 'Ilha Tropical', bg: '#0a1628', primary: '#22d3ee', icon: '🏝️' },
+                    { name: 'Aventura', bg: '#1a1410', primary: '#d97706', icon: '🧭' }
+                ];
+                travel.forEach((t, i) => {
+                    const text = getContrastColor(t.bg);
+                    templates.push({
+                        id: 276 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.primary,
+                            optBg: t.bg === '#ffffff' || t.bg === '#f5f5f5' || t.bg === '#fef9c3' || t.bg === '#fef3c7' || t.bg === '#e0f2fe' ? '#f0f0f0' : t.bg + 'cc',
+                            optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Fantasy & Magic (24)
+                const fantasy = [
+                    { name: 'Dragão', bg: '#1a0505', primary: '#ef4444', icon: '🐉' },
+                    { name: 'Fada', bg: '#faf5ff', primary: '#a855f7', icon: '🧚' },
+                    { name: 'Unicórnio', bg: '#fdf2f8', primary: '#f472b6', icon: '🦄' },
+                    { name: 'Feiticeiro', bg: '#1a0a2e', primary: '#8b5cf6', icon: '🧙' },
+                    { name: 'Guerra', bg: '#1a1a1a', primary: '#dc2626', icon: '⚔️' },
+                    { name: 'Medieval', bg: '#3f2c1f', primary: '#d4a574', icon: '🏰' },
+                    { name: 'Viking', bg: '#1a1a1a', primary: '#94a3b8', icon: '🛡️' },
+                    { name: 'Egípcio', bg: '#c2956c', primary: '#1a1a1a', icon: '🔱' },
+                    { name: 'Grego', bg: '#1e3a5f', primary: '#fbbf24', icon: '🏛️' },
+                    { name: 'Celtic', bg: '#022c22', primary: '#34d399', icon: '☘️' },
+                    { name: 'Gótico', bg: '#1a0000', primary: '#a855f7', icon: '🦇' },
+                    { name: 'Anime Fantasy', bg: '#1e1b2e', primary: '#c4b5fd', icon: '✨' },
+                    { name: 'Frost', bg: '#e0f2fe', primary: '#0284c7', icon: '❄️' },
+                    { name: 'Fire', bg: '#1a0505', primary: '#f97316', icon: '🔥' },
+                    { name: 'Natureza Mágica', bg: '#022c22', primary: '#4ade80', icon: '🌿' },
+                    { name: 'Caos', bg: '#0a0a0a', primary: '#a855f7', icon: '💀' }
+                ];
+                fantasy.forEach((t, i) => {
+                    const text = getContrastColor(t.bg);
+                    templates.push({
+                        id: 292 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.primary,
+                            optBg: t.bg === '#ffffff' || t.bg === '#fdf2f8' || t.bg === '#faf5ff' || t.bg === '#e0f2fe' ? '#f0f0f0' : t.bg + 'cc',
+                            optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Industrial & Construction (24)
+                const industrial = [
+                    { name: 'Aço', bg: '#374151', primary: '#9ca3af', icon: '🔩' },
+                    { name: 'Concreto', bg: '#6b7280', primary: '#1f2937', icon: '🧱' },
+                    { name: 'Ferro', bg: '#1f2937', primary: '#6b7280', icon: '⚙️' },
+                    { name: 'Madeiras', bg: '#78350f', primary: '#fbbf24', icon: '🪵' },
+                    { name: ' tijolo', bg: '#991b1b', primary: '#fca5a5', icon: '🧱' },
+                    { name: 'Cimento', bg: '#9ca3af', primary: '#374151', icon: '🏗️' },
+                    { name: 'Encanamento', bg: '#0c4a6e', primary: '#22d3ee', icon: '🔧' },
+                    { name: 'Fiação', bg: '#1a1a1a', primary: '#fbbf24', icon: '⚡' },
+                    { name: 'Soldagem', bg: '#1a0a00', primary: '#f97316', icon: '🔥' },
+                    { name: 'Mecânica', bg: '#1f2937', primary: '#ef4444', icon: '🔧' },
+                    { name: 'Automotivo', bg: '#1a1a1a', primary: '#dc2626', icon: '🚗' },
+                    { name: 'Naval', bg: '#0c4a6e', primary: '#e5e7eb', icon: '⚓' },
+                    { name: 'Aviação', bg: '#1e3a5f', primary: '#60a5fa', icon: '✈️' },
+                    { name: 'Espacial', bg: '#0a0a14', primary: '#c4b5fd', icon: '🚀' },
+                    { name: 'Robot', bg: '#1e1e1e', primary: '#4ade80', icon: '🤖' },
+                    { name: 'Sci-Fi', bg: '#0a0a0a', primary: '#22d3ee', icon: '🔮' }
+                ];
+                industrial.forEach((t, i) => {
+                    const text = getContrastColor(t.bg);
+                    templates.push({
+                        id: 308 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.primary,
+                            optBg: t.bg === '#9ca3af' ? '#6b7280' : t.bg + 'cc',
+                            optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Emotions & Moods (24)
+                const emotions = [
+                    { name: 'Felicidade', bg: '#fef9c3', primary: '#ca8a04', icon: '😊' },
+                    { name: 'Tristeza', bg: '#1e3a5f', primary: '#94a3b8', icon: '😢' },
+                    { name: 'Raiva', bg: '#7f1d1d', primary: '#fca5a5', icon: '😠' },
+                    { name: 'Calma', bg: '#022c22', primary: '#6ee7b7', icon: '😌' },
+                    { name: 'Excitação', bg: '#fef3c7', primary: '#f97316', icon: '🤩' },
+                    { name: 'Amor', bg: '#fdf2f8', primary: '#ec4899', icon: '❤️' },
+                    { name: 'Medo', bg: '#1a1a1a', primary: '#a855f7', icon: '😨' },
+                    { name: 'Surpresa', bg: '#fef9c3', primary: '#dc2626', icon: '😲' },
+                    { name: 'Confiança', bg: '#1e3a5f', primary: '#60a5fa', icon: '💪' },
+                    { name: 'Esperança', bg: '#f0fdf4', primary: '#22c55e', icon: '🌟' },
+                    { name: 'Ansiedade', bg: '#fef3c7', primary: '#b45309', icon: '😰' },
+                    { name: 'Paixão', bg: '#7f1d1d', primary: '#fb7185', icon: '🔥' },
+                    { name: 'Melancolia', bg: '#1e3a5f', primary: '#818cf8', icon: '🌧️' },
+                    { name: 'Gratidão', bg: '#fdf2f8', primary: '#f472b6', icon: '🙏' },
+                    { name: 'Orgulho', bg: '#1a365d', primary: '#fbbf24', icon: '◆' },
+                    { name: 'Preguiça', bg: '#f5f5f4', primary: '#78716c', icon: '😴' }
+                ];
+                emotions.forEach((t, i) => {
+                    const text = getContrastColor(t.bg);
+                    templates.push({
+                        id: 324 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.primary,
+                            optBg: t.bg === '#ffffff' || t.bg === '#fef9c3' || t.bg === '#fdf2f8' || t.bg === '#f0fdf4' || t.bg === '#f5f5f4' ? '#f0f0f0' : t.bg + 'cc',
+                            optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Education & Academic (24)
+                const education = [
+                    { name: 'Sala de Aula', bg: '#fef9c3', primary: '#78350f', icon: '📚' },
+                    { name: 'Laboratório', bg: '#f0fdf4', primary: '#16a34a', icon: '🔬' },
+                    { name: 'Biblioteca', bg: '#78350f', primary: '#fef3c7', icon: '📖' },
+                    { name: 'Universidade', bg: '#1e3a5f', primary: '#fbbf24', icon: '🎓' },
+                    { name: 'Matemática', bg: '#f5f5f5', primary: '#2563eb', icon: '📐' },
+                    { name: 'Física', bg: '#0a1428', primary: '#818cf8', icon: '⚛️' },
+                    { name: 'Química', bg: '#1e3a5f', primary: '#4ade80', icon: '🧪' },
+                    { name: 'Biologia', bg: '#14532d', primary: '#6ee7b7', icon: '🧬' },
+                    { name: 'História', bg: '#f5f0e1', primary: '#6b4423', icon: '📜' },
+                    { name: 'Geografia', bg: '#0c4a6e', primary: '#7dd3fc', icon: '🌍' },
+                    { name: 'Arte', bg: '#fdf2f8', primary: '#ec4899', icon: '◆' },
+                    { name: 'Música', bg: '#1a1a1a', primary: '#fbbf24', icon: '🎵' },
+                    { name: 'Educação Física', bg: '#14532d', primary: '#22c55e', icon: '⚽' },
+                    { name: 'Informática', bg: '#1e1e1e', primary: '#22d3ee', icon: '💻' },
+                    { name: 'Filosofia', bg: '#1c1917', primary: '#d4a574', icon: '🤔' },
+                    { name: 'Astronomia', bg: '#0a0a14', primary: '#c4b5fd', icon: '🔭' }
+                ];
+                education.forEach((t, i) => {
+                    const text = getContrastColor(t.bg);
+                    templates.push({
+                        id: 340 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.primary,
+                            optBg: t.bg === '#ffffff' || t.bg === '#fef9c3' || t.bg === '#f0fdf4' || t.bg === '#f5f5f5' || t.bg === '#f5f0e1' || t.bg === '#fdf2f8' ? '#f0f0f0' : t.bg + 'cc',
+                            optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Weather & Climate (24)
+                const weather = [
+                    { name: 'Dia Ensolarado', bg: '#fef9c3', primary: '#f59e0b', icon: '☀️' },
+                    { name: 'Dia Nublado', bg: '#9ca3af', primary: '#374151', icon: '☁️' },
+                    { name: 'Dia Chuvoso', bg: '#64748b', primary: '#1e3a5f', icon: '🌧️' },
+                    { name: 'Tempestade', bg: '#1e293b', primary: '#fbbf24', icon: '⛈️' },
+                    { name: 'Neve', bg: '#f1f5f9', primary: '#64748b', icon: '❄️' },
+                    { name: 'Granizo', bg: '#e0f2fe', primary: '#0284c7', icon: '🌨️' },
+                    { name: 'Neblina', bg: '#f1f5f9', primary: '#94a3b8', icon: '🌫️' },
+                    { name: 'Arco-íris', bg: '#fef9c3', primary: '#dc2626', icon: '🌈' },
+                    { name: 'Trovão', bg: '#1e1b18', primary: '#fbbf24', icon: '⚡' },
+                    { name: 'Calor Extremo', bg: '#fef3c7', primary: '#ea580c', icon: '🔥' },
+                    { name: 'Frio Intenso', bg: '#e0f2fe', primary: '#0369a1', icon: '🥶' },
+                    { name: 'Vento Forte', bg: '#f1f5f9', primary: '#64748b', icon: '💨' },
+                    { name: 'Manhã', bg: '#fef3c7', primary: '#f59e0b', icon: '🌅' },
+                    { name: 'Tarde', bg: '#fef9c3', primary: '#ea580c', icon: '🌇' },
+                    { name: 'Noite', bg: '#0f172a', primary: '#94a3b8', icon: '🌙' },
+                    { name: 'Entardecer', bg: '#1c1917', primary: '#fb923c', icon: '🌆' }
+                ];
+                weather.forEach((t, i) => {
+                    const text = getContrastColor(t.bg);
+                    templates.push({
+                        id: 356 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.primary,
+                            optBg: t.bg === '#ffffff' || t.bg === '#fef9c3' || t.bg === '#fef3c7' || t.bg === '#f1f5f9' || t.bg === '#e0f2fe' ? '#f0f0f0' : t.bg + 'cc',
+                            optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Food & Cuisine (24)
+                const cuisine = [
+                    { name: 'Brasileira', bg: '#14532d', primary: '#fbbf24', icon: '🇧🇷' },
+                    { name: 'Italiana', bg: '#009432', primary: '#ffffff', icon: '🍕' },
+                    { name: 'Japonesa', bg: '#1a1a1a', primary: '#dc2626', icon: '🍣' },
+                    { name: 'Mexicana', bg: '#16a34a', primary: '#ffffff', icon: '🌮' },
+                    { name: 'Chinesa', bg: '#dc2626', primary: '#fbbf24', icon: '🥢' },
+                    { name: 'Indiana', bg: '#f97316', primary: '#ffffff', icon: '🍛' },
+                    { name: 'Francesa', bg: '#1e3a5f', primary: '#fbbf24', icon: '🥐' },
+                    { name: 'Tailandesa', bg: '#fcd34d', primary: '#92400e', icon: '🍜' },
+                    { name: 'Árabe', bg: '#78350f', primary: '#fbbf24', icon: '🧆' },
+                    { name: 'Grega', bg: '#0c4a6e', primary: '#ffffff', icon: '🥗' },
+                    { name: 'Espanhola', bg: '#dc2626', primary: '#fbbf24', icon: '🥘' },
+                    { name: 'Coreana', bg: '#dc2626', primary: '#1a1a1a', icon: '🍲' },
+                    { name: 'Americana', bg: '#dc2626', primary: '#ffffff', icon: '🍔' },
+                    { name: 'Peruana', bg: '#f59e0b', primary: '#ffffff', icon: '🍽️' },
+                    { name: 'Portuguesa', bg: '#14532d', primary: '#dc2626', icon: '🐟' },
+                    { name: 'Alemã', bg: '#1a1a1a', primary: '#dc2626', icon: '🥨' }
+                ];
+                cuisine.forEach((t, i) => {
+                    const text = getContrastColor(t.bg);
+                    templates.push({
+                        id: 372 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.primary,
+                            optBg: t.bg + 'cc',
+                            optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: Animals & Wildlife (24)
+                const animals = [
+                    { name: 'Leão', bg: '#78350f', primary: '#fbbf24', icon: '◆' },
+                    { name: 'Elefante', bg: '#9ca3af', primary: '#374151', icon: '◆' },
+                    { name: 'Panda', bg: '#f5f5f5', primary: '#1a1a1a', icon: '🐼' },
+                    { name: 'Tigre', bg: '#f97316', primary: '#1a1a1a', icon: '🐯' },
+                    { name: 'Raposa', bg: '#ea580c', primary: '#ffffff', icon: '🦊' },
+                    { name: 'Lobo', bg: '#6b7280', primary: '#e5e7eb', icon: '🐺' },
+                    { name: 'Águia', bg: '#1e3a5f', primary: '#fbbf24', icon: '🦅' },
+                    { name: 'Borboleta', bg: '#faf5ff', primary: '#a855f7', icon: '🦋' },
+                    { name: 'Mariposa', bg: '#1a1a1a', primary: '#f472b6', icon: '🦇' },
+                    { name: 'Peixe', bg: '#0c4a6e', primary: '#38bdf8', icon: '🐟' },
+                    { name: 'Golfinho', bg: '#0c4a6e', primary: '#22d3ee', icon: '🐬' },
+                    { name: 'Cavalo', bg: '#78350f', primary: '#a16207', icon: '🐴' },
+                    { name: 'Gato', bg: '#f5f5f4', primary: '#78716c', icon: '🐱' },
+                    { name: 'Cachorro', bg: '#d4a574', primary: '#78350f', icon: '🐕' },
+                    { name: 'Coelho', bg: '#f5f5f5', primary: '#f472b6', icon: '🐰' },
+                    { name: 'Pássaro', bg: '#0c4a6e', primary: '#fbbf24', icon: '🐦' }
+                ];
+                animals.forEach((t, i) => {
+                    const text = getContrastColor(t.bg);
+                    templates.push({
+                        id: 388 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.primary,
+                            optBg: t.bg === '#ffffff' || t.bg === '#f5f5f5' || t.bg === '#f5f5f4' || t.bg === '#faf5ff' ? '#f0f0f0' : t.bg + 'cc',
+                            optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                // Category: World History (60)
+                const worldHistory = [
+                    // Antiguidade
+                    { name: 'Pré-História', bg: '#3f2c1f', primary: '#d4a574', icon: '🦴' },
+                    { name: 'Evolução Humana', bg: '#1a1410', primary: '#a8a29e', icon: '🧬' },
+                    { name: 'Egito Antigo', bg: '#c2956c', primary: '#1a1a1a', icon: '🏺' },
+                    { name: 'Mesopotâmia', bg: '#78350f', primary: '#fbbf24', icon: '📜' },
+                    { name: 'Grécia Antiga', bg: '#1e3a5f', primary: '#fbbf24', icon: '🏛️' },
+                    { name: 'Democracia Grega', bg: '#3b5bdb', primary: '#ffffff', icon: '⚖️' },
+                    { name: 'Império Romano', bg: '#7f1d1d', primary: '#fbbf24', icon: '🏛️' },
+                    { name: 'Queda de Roma', bg: '#1a1a1a', primary: '#dc2626', icon: '⚔️' },
+                    { name: 'Império Bizantino', bg: '#4c1d95', primary: '#fbbf24', icon: '✝️' },
+                    { name: 'Império Otomano', bg: '#1e3a5f', primary: '#dc2626', icon: '🌙' },
+                    // Medieval
+                    { name: 'Idade Média', bg: '#3f2c1f', primary: '#a8a29e', icon: '🏰' },
+                    { name: 'Feudalismo', bg: '#4a3728', primary: '#d4a574', icon: '⚔️' },
+                    { name: 'Cruzadas', bg: '#7f1d1d', primary: '#fbbf24', icon: '✝️' },
+                    // Idade Moderna
+                    { name: 'Renascimento', bg: '#14532d', primary: '#fbbf24', icon: '◆' },
+                    { name: 'Reforma Protestante', bg: '#1e3a5f', primary: '#ffffff', icon: '📖' },
+                    { name: 'Absolutismo', bg: '#1a1a1a', primary: '#fbbf24', icon: '◆' },
+                    { name: 'Revolução Francesa', bg: '#3b82f6', primary: '#ffffff', icon: '🎪' },
+                    { name: 'Revolução Industrial', bg: '#374151', primary: '#9ca3af', icon: '🏭' },
+                    { name: 'Expansão Marítima', bg: '#0c4a6e', primary: '#fbbf24', icon: '⛵' },
+                    // Américas
+                    { name: 'Colonização da América', bg: '#7f1d1d', primary: '#fbbf24', icon: '🌎' },
+                    { name: 'Independência dos EUA', bg: '#1e3a5f', primary: '#dc2626', icon: '🗽' },
+                    { name: 'Independência Latina', bg: '#16a34a', primary: '#ffffff', icon: '🇺🇾' },
+                    // Brasil
+                    { name: 'Brasil Colônia', bg: '#14532d', primary: '#fbbf24', icon: '🌴' },
+                    { name: 'Brasil Império', bg: '#1a1a1a', primary: '#ffd700', icon: '◆' },
+                    { name: 'Proclamação da República', bg: '#14532d', primary: '#22c55e', icon: '🇧🇷' },
+                    { name: 'Escravidão no Brasil', bg: '#1a1a1a', primary: '#8b4513', icon: '⛓️' },
+                    { name: 'Abolição da Escravidão', bg: '#14532d', primary: '#22c55e', icon: '✊' },
+                    { name: 'Era Vargas', bg: '#1a0505', primary: '#dc2626', icon: '⚡' },
+                    { name: 'Nova República', bg: '#1e3a5f', primary: '#22c55e', icon: '🇧🇷' },
+                    // Século XX
+                    { name: 'Primeira Guerra', bg: '#374151', primary: '#9ca3af', icon: '💣' },
+                    { name: 'Segunda Guerra', bg: '#1a1a1a', primary: '#dc2626', icon: '⚔️' },
+                    { name: 'Nazismo', bg: '#1a1a1a', primary: '#dc2626', icon: '🦅' },
+                    { name: 'Fascismo', bg: '#1a0505', primary: '#dc2626', icon: '⚡' },
+                    { name: 'Ditadura Militar BR', bg: '#1a1a1a', primary: '#22c55e', icon: '🎖️' },
+                    { name: 'Redemocratização BR', bg: '#14532d', primary: '#22c55e', icon: '🗳️' },
+                    { name: 'Revolução Russa', bg: '#7f1d1d', primary: '#fbbf24', icon: '☭' },
+                    { name: 'Guerra Fria', bg: '#1e3a5f', primary: '#dc2626', icon: '❄️' },
+                    { name: 'Revolução Chinesa', bg: '#dc2626', primary: '#fbbf24', icon: '◆' },
+                    { name: 'Revolução Cubana', bg: '#1a1a1a', primary: '#22c55e', icon: '🌴' },
+                    { name: 'Guerra do Vietnã', bg: '#3f2c1f', primary: '#22c55e', icon: '☮️' },
+                    // Contemporâneo
+                    { name: 'Globalização', bg: '#0c4a6e', primary: '#22d3ee', icon: '🌐' },
+                    { name: 'União Europeia', bg: '#1e3a5f', primary: '#3b82f6', icon: '🇪🇺' },
+                    { name: 'Oriente Médio', bg: '#78350f', primary: '#fbbf24', icon: '🕌' },
+                    { name: 'Terrorismo', bg: '#1a1a1a', primary: '#ef4444', icon: '⚠️' },
+                    // Cultura e Sociedade
+                    { name: 'Povos Indígenas BR', bg: '#14532d', primary: '#22c55e', icon: '🪶' },
+                    { name: 'Diáspora Africana', bg: '#1a1a1a', primary: '#d4a574', icon: '🕊️' },
+                    { name: 'Movimentos Sociais', bg: '#7f1d1d', primary: '#ffffff', icon: '✊' },
+                    // Ciência e Tecnologia
+                    { name: 'Revolução Digital', bg: '#0a0a1a', primary: '#22d3ee', icon: '💻' },
+                    { name: 'História da Ciência', bg: '#1e3a5f', primary: '#60a5fa', icon: '🔬' },
+                    { name: 'História da Educação', bg: '#14532d', primary: '#fbbf24', icon: '📚' },
+                    { name: 'Direitos Humanos', bg: '#1e3a5f', primary: '#22c55e', icon: '✊' }
+                ];
+                worldHistory.forEach((t, i) => {
+                    const text = getContrastColor(t.bg);
+                    templates.push({
+                        id: 404 + i, name: t.name, icon: t.icon,
+                        theme: {
+                            bg: t.bg, text: text, primary: t.primary,
+                            optBg: t.bg + 'dd',
+                            optBorder: t.primary + '44',
+                            letter: t.primary, primaryDark: t.primary, primaryLight: t.primary
+                        }
+                    });
+                });
+
+                return templates;
+            }
+
+            /* ==========================================
+               Initialization
+               ========================================== */
+            init() {
+                this.bindEvents();
+                this.renderTemplates();
+                this.loadFromStorage();
+                this.updateStats();
+            }
+
+            bindEvents() {
+                document.getElementById('addQBtn').addEventListener('click', () => this.addQuestion());
+                document.getElementById('createFirstBtn').addEventListener('click', () => this.addQuestion());
+                document.getElementById('addAltBtn').addEventListener('click', () => this.addAlternative());
+                document.getElementById('qInput').addEventListener('input', (e) => this.updateQuestion(e.target.value));
+                document.getElementById('previewBtn').addEventListener('click', () => this.openQuiz());
+                document.getElementById('exportBtn').addEventListener('click', () => this.exportQuiz());
+                document.getElementById('newQuizBtn').addEventListener('click', () => this.newQuiz());
+                document.getElementById('quizOverlay').addEventListener('click', (e) => {
+                    if (e.target.id === 'quizOverlay') this.closeQuiz();
+                });
+            }
+
+            newQuiz() {
+                if (this.questions.length === 0) return;
+                if (confirm('Tem certeza que deseja limpar tudo e criar um novo quiz?\nTodas as perguntas serão excluídas.')) {
+                    this.questions = [];
+                    this.currentIndex = -1;
+                    this.quizIndex = 0;
+                    this.quizScore = 0;
+                    localStorage.removeItem('quizMasterData');
+                    this.renderQuestionsList();
+                    this.loadQuestionToEditor();
+                    this.updateStats();
+                    this.showToast('Quiz limpo! Comece um novo.', 'success');
+                }
+            }
+
+            /* ==========================================
+               Question Management
+               ========================================== */
+            addQuestion() {
+                if (this.questions.length >= this.maxQuestions) {
+                    this.showToast(`Máximo de ${this.maxQuestions} perguntas!`, 'error');
+                    return;
+                }
+                
+                const q = {
+                    id: Date.now(),
+                    text: '',
+                    alternatives: [
+                        { text: '', isCorrect: true, explanation: '', hasExplanation: false },
+                        { text: '', isCorrect: false, explanation: '', hasExplanation: false }
+                    ]
+                };
+                
+                this.questions.push(q);
+                this.currentIndex = this.questions.length - 1;
+                
+                this.renderQuestionsList();
+                this.loadQuestionToEditor();
+                this.saveToStorage();
+                this.updateStats();
+                this.showToast('Pergunta adicionada!');
+            }
+
+            selectQuestion(index) {
+                this.currentIndex = index;
+                this.renderQuestionsList();
+                this.loadQuestionToEditor();
+            }
+
+            updateQuestion(value) {
+                if (this.currentIndex < 0) return;
+                this.questions[this.currentIndex].text = value;
+                this.renderQuestionsList();
+                this.saveToStorage();
+                this.updatePreview();
+            }
+
+            /* ==========================================
+               Alternative Management
+               ========================================== */
+            updateAlternative(index, field, value) {
+                if (this.currentIndex < 0) return;
+                this.questions[this.currentIndex].alternatives[index][field] = value;
+                this.renderAlternatives();
+                this.saveToStorage();
+            }
+
+            toggleExplain(index) {
+                if (this.currentIndex < 0) return;
+                const alt = this.questions[this.currentIndex].alternatives[index];
+                alt.hasExplanation = !alt.hasExplanation;
+                this.renderAlternatives();
+                this.saveToStorage();
+            }
+
+            setCorrect(index) {
+                if (this.currentIndex < 0) return;
+                this.questions[this.currentIndex].alternatives.forEach((alt, i) => alt.isCorrect = i === index);
+                this.renderAlternatives();
+                this.saveToStorage();
+                this.updatePreview();
+            }
+
+            addAlternative() {
+                if (this.currentIndex < 0) return;
+                const q = this.questions[this.currentIndex];
+                if (q.alternatives.length >= 6) {
+                    this.showToast('Máximo 6 alternativas!', 'error');
+                    return;
+                }
+                q.alternatives.push({ text: '', isCorrect: false, explanation: '', hasExplanation: false });
+                this.renderAlternatives();
+                this.saveToStorage();
+                this.updateStats();
+            }
+
+            deleteAlternative(index) {
+                if (this.currentIndex < 0) return;
+                const q = this.questions[this.currentIndex];
+                if (q.alternatives.length <= 2) {
+                    this.showToast('Mínimo 2 alternativas!', 'error');
+                    return;
+                }
+                q.alternatives.splice(index, 1);
+                this.renderAlternatives();
+                this.saveToStorage();
+                this.updateStats();
+            }
+
+            /* ==========================================
+               Render Methods
+               ========================================== */
+            renderQuestionsList() {
+                const container = document.getElementById('questionsList');
+                const counter = document.getElementById('qCount');
+                counter.textContent = this.questions.length;
+
+                if (this.questions.length === 0) {
+                    container.innerHTML = '';
+                    return;
+                }
+
+                container.innerHTML = this.questions.map((q, i) => `
+                    <div class="question-card ${i === this.currentIndex ? 'active' : ''}" data-index="${i}">
+                        <div class="question-card-header">
+                            <span class="question-number">${i + 1}</span>
+                            <span class="question-preview">${q.text || 'Sem texto...'}</span>
+                        </div>
+                        <div class="question-meta">${q.alternatives.length} alternativas</div>
+                    </div>
+                `).join('');
+
+                container.querySelectorAll('.question-card').forEach(card => {
+                    card.addEventListener('click', () => {
+                        this.selectQuestion(parseInt(card.dataset.index));
+                    });
+                });
+            }
+
+            loadQuestionToEditor() {
+                const empty = document.getElementById('emptyState');
+                const editor = document.getElementById('editorContent');
+
+                if (this.currentIndex < 0 || this.questions.length === 0) {
+                    empty.style.display = 'flex';
+                    editor.style.display = 'none';
+                    return;
+                }
+
+                empty.style.display = 'none';
+                editor.style.display = 'block';
+
+                const q = this.questions[this.currentIndex];
+                document.getElementById('qInput').value = q.text || '';
+                this.renderAlternatives();
+                this.updatePreview();
+            }
+
+            renderAlternatives() {
+                const container = document.getElementById('altsList');
+                const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+                
+                if (this.currentIndex < 0) return;
+                const q = this.questions[this.currentIndex];
+
+                container.innerHTML = q.alternatives.map((alt, i) => `
+                    <div class="alternative-item ${alt.isCorrect ? 'correct' : ''}">
+                        <div class="alternative-header">
+                            <span class="alternative-letter">${letters[i]}</span>
+                            <input type="text" class="alternative-input" value="${alt.text}" 
+                                placeholder="Alternativa ${letters[i]}..." 
+                                onchange="app.updateAlternative(${i}, 'text', this.value)">
+                            <div class="alternative-actions">
+                                <button class="alt-btn correct-btn ${alt.isCorrect ? 'active' : ''}" 
+                                    onclick="app.setCorrect(${i})" title="Correto">✓</button>
+                                <button class="alt-btn delete-btn" onclick="app.deleteAlternative(${i})" title="Remover">✕</button>
+                            </div>
+                        </div>
+                        <div class="explain-section">
+                            <div class="explain-toggle ${alt.hasExplanation ? 'active' : ''}" onclick="app.toggleExplain(${i})">
+                                <span class="explain-checkbox">${alt.hasExplanation ? '✓' : ''}</span>
+                                <span>💡 ${alt.isCorrect ? 'Explicar por que está certo' : 'Explicar por que está errado'}</span>
+                            </div>
+                            ${alt.hasExplanation ? `
+                                <textarea class="explain-input" 
+                                    placeholder="${alt.isCorrect ? 'Explique por que esta é a resposta correta...' : 'Explique por que esta alternativa está incorreta...'}"
+                                    onchange="app.updateAlternative(${i}, 'explanation', this.value)">${alt.explanation}</textarea>
+                            ` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            updatePreview() {
+                if (this.currentIndex < 0) return;
+                
+                const q = this.questions[this.currentIndex];
+                const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+                const t = this.templates[this.selectedStyle].theme;
+
+                document.getElementById('previewQText').textContent = q.text || 'Sua pergunta aparecerá aqui...';
+                document.getElementById('previewOpts').innerHTML = q.alternatives.map((alt, i) => `
+                    <div class="preview-option ${alt.isCorrect ? 'correct' : ''}">
+                        <span class="preview-letter">${letters[i]}</span>
+                        <span>${alt.text || `Alternativa ${letters[i]}`}</span>
+                    </div>
+                `).join('');
+
+                const card = document.getElementById('previewCard');
+                card.style.setProperty('--preview-bg', t.bg);
+                card.style.setProperty('--preview-text', t.text);
+                card.style.setProperty('--preview-border', t.optBorder);
+                card.style.setProperty('--preview-option-bg', t.optBg);
+                card.style.setProperty('--preview-option-border', t.optBorder);
+                card.style.setProperty('--preview-letter-bg', t.letter);
+            }
+
+            renderTemplates() {
+                const container = document.getElementById('templatesGrid');
+                container.innerHTML = this.templates.map((tmpl, i) => `
+                    <div class="template-card ${i === this.selectedStyle ? 'selected' : ''}" data-id="${i}" style="--template-color: ${tmpl.theme.primary}">
+                        <div class="template-preview" style="background: ${tmpl.theme.bg}; color: ${tmpl.theme.primary};">${tmpl.icon}</div>
+                        <span class="template-name">${tmpl.name}</span>
+                    </div>
+                `).join('');
+
+                container.querySelectorAll('.template-card').forEach(card => {
+                    card.addEventListener('click', () => {
+                        container.querySelectorAll('.template-card').forEach(c => c.classList.remove('selected'));
+                        card.classList.add('selected');
+                        this.selectedStyle = parseInt(card.dataset.id);
+                        this.saveToStorage();
+                        this.updatePreview();
+                    });
+                });
+            }
+
+            updateStats() {
+                const totalAlts = this.questions.reduce((sum, q) => sum + q.alternatives.length, 0);
+                document.getElementById('statQuestions').textContent = this.questions.length;
+                document.getElementById('statAlts').textContent = totalAlts;
+            }
+
+            /* ==========================================
+               Quiz Methods
+               ========================================== */
+            openQuiz() {
+                if (this.questions.length === 0) {
+                    this.showToast('Adicione pelo menos uma pergunta!', 'error');
+                    return;
+                }
+                this.quizIndex = 0;
+                this.quizScore = 0;
+                this.applyQuizStyle();
+                this.renderQuizQuestion();
+                document.getElementById('quizOverlay').classList.add('active');
+            }
+
+            closeQuiz() {
+                document.getElementById('quizOverlay').classList.remove('active');
+            }
+
+            applyQuizStyle() {
+                const t = this.templates[this.selectedStyle].theme;
+                const card = document.getElementById('quizCard');
+                card.style.setProperty('--quiz-bg', t.bg);
+                card.style.setProperty('--quiz-text', t.text);
+                card.style.setProperty('--quiz-primary', t.primary);
+                card.style.setProperty('--quiz-primary-dark', t.primary);
+                card.style.setProperty('--quiz-primary-light', t.primary);
+                card.style.setProperty('--quiz-option-bg', t.optBg);
+                card.style.setProperty('--quiz-option-border', t.optBorder);
+            }
+
+            renderQuizQuestion() {
+                const q = this.questions[this.quizIndex];
+                const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+                const layoutClass = this.quizLayout === 'grid' ? 'layout-grid' : '';
+
+                document.getElementById('progressDots').innerHTML = this.questions.map((_, i) => {
+                    let cls = 'progress-dot';
+                    if (i === this.quizIndex) cls += ' active';
+                    return `<div class="${cls}"></div>`;
+                }).join('');
+                document.getElementById('progressText').textContent = `${this.quizIndex + 1} / ${this.questions.length}`;
+
+                document.getElementById('quizBody').innerHTML = `
+                    <p class="quiz-question-text">${q.text}</p>
+                    <div class="quiz-options ${layoutClass}">
+                        ${q.alternatives.map((alt, i) => `
+                            <div class="quiz-option" data-index="${i}" onclick="app.selectAnswer(${i})">
+                                <span class="quiz-option-letter">${letters[i]}</span>
+                                <span>${alt.text}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="quiz-feedback" id="quizFeedback"></div>
+                    <div class="quiz-actions">
+                        <button class="quiz-btn primary" id="nextBtn" onclick="app.nextQuestion()">
+                            ${this.quizIndex < this.questions.length - 1 ? 'Próxima Pergunta →' : 'Ver Resultado'}
+                        </button>
+                    </div>
+                `;
+            }
+
+            selectAnswer(index) {
+                const q = this.questions[this.quizIndex];
+                const options = document.querySelectorAll('.quiz-option');
+                const feedback = document.getElementById('quizFeedback');
+                const nextBtn = document.getElementById('nextBtn');
+                const dots = document.querySelectorAll('.progress-dot');
+                const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+                const clickedOption = options[index];
+                if (clickedOption.classList.contains('locked')) return;
+
+                const isCorrect = q.alternatives[index].isCorrect;
+                const selectedAlt = q.alternatives[index];
+
+                options.forEach((opt, i) => {
+                    opt.classList.add('disabled', 'locked');
+                    if (q.alternatives[i].isCorrect) opt.classList.add('correct');
+                    if (i === index && !isCorrect) opt.classList.add('incorrect');
+                });
+
+                dots[this.quizIndex].classList.remove('active');
+                dots[this.quizIndex].classList.add(isCorrect ? 'correct' : 'wrong');
+
+                if (isCorrect) {
+                    this.quizScore++;
+                    feedback.className = 'quiz-feedback show correct';
+                    feedback.innerHTML = `
+                        <div class="feedback-icon">🎉</div>
+                        <div class="feedback-title">Correto!</div>
+                        <div class="feedback-text">${selectedAlt.hasExplanation && selectedAlt.explanation ? selectedAlt.explanation : 'Parabéns! Você acertou!'}</div>
+                    `;
+                } else {
+                    const correctAlt = q.alternatives.find(a => a.isCorrect);
+                    const correctIdx = q.alternatives.findIndex(a => a.isCorrect);
+                    feedback.className = 'quiz-feedback show wrong';
+                    let text = `A resposta correta é <strong>${letters[correctIdx]}) ${correctAlt.text}</strong>`;
+                    if (correctAlt.hasExplanation && correctAlt.explanation) {
+                        text += `<br><br><strong>💡 Explicação:</strong> ${correctAlt.explanation}`;
+                    }
+                    if (selectedAlt.hasExplanation && selectedAlt.explanation) {
+                        text += `<br><br><strong>❌ Por que está errado:</strong> ${selectedAlt.explanation}`;
+                    }
+                    feedback.innerHTML = `
+                        <div class="feedback-icon">😕</div>
+                        <div class="feedback-title">Incorreto!</div>
+                        <div class="feedback-text">${text}</div>
+                    `;
+                }
+
+                nextBtn.classList.add('show');
+            }
+
+            nextQuestion() {
+                this.quizIndex++;
+                if (this.quizIndex < this.questions.length) {
+                    this.renderQuizQuestion();
+                } else {
+                    this.showResults();
+                }
+            }
+
+            showResults() {
+                const pct = Math.round((this.quizScore / this.questions.length) * 100);
+                let icon = '🏆', msg = 'Incrível! Você mandou muito bem!';
+                if (pct < 40) { icon = '📚'; msg = 'Continue estudando! Você consegue!'; }
+                else if (pct < 70) { icon = '💪'; msg = 'Bom trabalho! Continue assim!'; }
+                else if (pct < 100) { icon = '🌟'; msg = 'Quase perfeito! Parabéns!'; }
+
+                document.getElementById('progressText').textContent = 'Resultado Final';
+                document.getElementById('progressDots').innerHTML = '';
+
+                document.getElementById('quizBody').innerHTML = `
+                    <div class="quiz-results">
+                        <div class="results-icon">${icon}</div>
+                        <div class="results-score">${pct}%</div>
+                        <div class="results-label">${this.quizScore} de ${this.questions.length} corretas</div>
+                        <p class="results-message">${msg}</p>
+                        <div class="results-actions">
+                            <button class="results-btn primary" onclick="app.restartQuiz()">Refazer</button>
+                            <button class="results-btn secondary" onclick="app.closeQuiz()">Fechar</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            setQuizLayout(layout) {
+                this.quizLayout = layout;
+                document.getElementById('layoutListBtn').classList.toggle('active', layout === 'list');
+                document.getElementById('layoutGridBtn').classList.toggle('active', layout === 'grid');
+                if (this.questions.length > 0) {
+                    this.renderQuizQuestion();
+                }
+            }
+
+            restartQuiz() {
+                this.quizIndex = 0;
+                this.quizScore = 0;
+                this.renderQuizQuestion();
+            }
+
+            /* ==========================================
+               Export
+               ========================================== */
+            exportQuiz() {
+                if (this.questions.length === 0) {
+                    this.showToast('Adicione pelo menos uma pergunta!', 'error');
+                    return;
+                }
+
+                const t = this.templates[this.selectedStyle];
+                const html = this.generateExportHTML(t);
+
+                const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `quiz_${Date.now()}.html`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                this.showToast('Quiz exportado!', 'success');
+            }
+
+            generateExportHTML(t) {
+                const qJSON = JSON.stringify(this.questions);
+                return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Interativo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: ${t.theme.bg};
+            --text: ${t.theme.text};
+            --primary: ${t.theme.primary};
+            --opt-bg: ${t.theme.optBg};
+            --opt-border: ${t.theme.optBorder};
+            --success: #22c55e;
+            --success-bg: rgba(34,197,94,0.15);
+            --error: #ef4444;
+            --error-bg: rgba(239,68,68,0.15);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; overflow: hidden; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .container { width: 100%; max-width: 750px; height: calc(100vh - 32px); display: flex; flex-direction: column; }
+        .card { background: var(--opt-bg); border-radius: 18px; overflow: hidden; flex: 1; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+        .header { padding: 20px; background: var(--primary); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .header h1 { font-size: 1.2rem; font-weight: 800; color: white; margin: 0; }
+        .layout-toggle { display: flex; gap: 4px; background: rgba(0,0,0,0.2); padding: 4px; border-radius: 8px; }
+        .layout-btn { width: 32px; height: 32px; border: none; background: transparent; color: rgba(255,255,255,0.6); border-radius: 6px; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .layout-btn:hover { background: rgba(255,255,255,0.1); color: white; }
+        .layout-btn.active { background: white; color: var(--primary); }
+        .progress { flex: 1; max-width: 200px; height: 8px; background: rgba(255,255,255,0.2); border-radius: 4px; overflow: hidden; }
+        .progress-fill { height: 100%; background: white; transition: width 0.4s; }
+        .body { padding: 20px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+        .q-text { font-size: 1.2rem; font-weight: 700; text-align: center; margin-bottom: 16px; line-height: 1.4; flex-shrink: 0; }
+        .options { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+        .options.layout-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .options.layout-grid .option { flex-direction: column; text-align: center; padding: 16px; gap: 8px; }
+        .option { padding: 14px 18px; background: var(--opt-bg); border: 2px solid var(--opt-border); border-radius: 12px; cursor: pointer; transition: all 0.25s; display: flex; align-items: center; gap: 12px; font-size: 0.95rem; }
+        .option:hover:not(.disabled) { border-color: var(--primary); transform: translateX(4px); }
+        .option.disabled { cursor: default; }
+        .option.locked { pointer-events: none; }
+        .option.correct { border-color: var(--success); background: var(--success-bg); }
+        .option.incorrect { border-color: var(--error); background: var(--error-bg); }
+        .letter { width: 36px; height: 36px; background: var(--opt-border); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; flex-shrink: 0; }
+        .option.correct .letter { background: var(--success); color: white; }
+        .option.incorrect .letter { background: var(--error); color: white; }
+        .feedback { margin-top: 14px; padding: 14px; border-radius: 12px; text-align: center; display: none; flex-shrink: 0; }
+        .feedback.show { display: block; animation: slideUp 0.3s; }
+        .feedback.correct { background: var(--success-bg); border: 2px solid var(--success); }
+        .feedback.wrong { background: var(--error-bg); border: 2px solid var(--error); }
+        .fi { font-size: 2rem; margin-bottom: 6px; }
+        .ft { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+        .fp { font-size: 0.85rem; line-height: 1.5; }
+        .actions { margin-top: 14px; flex-shrink: 0; }
+        .next { width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; display: none; }
+        .next.show { display: block; }
+        .results { text-align: center; padding: 20px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .ri { font-size: 4rem; margin-bottom: 16px; }
+        .rs { font-size: 3.5rem; font-weight: 900; color: var(--primary); margin-bottom: 8px; }
+        .rl { font-size: 1rem; opacity: 0.8; margin-bottom: 20px; }
+        .rm { font-size: 1.1rem; font-weight: 600; margin-bottom: 24px; }
+        .ra { display: flex; gap: 12px; }
+        .rb { flex: 1; padding: 12px 16px; border-radius: 10px; font-size: 0.9rem; font-weight: 600; cursor: pointer; border: none; }
+        .rb.primary { background: var(--primary); color: white; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <div class="header-left">
+                    <h1>Quiz</h1>
+                    <div class="layout-toggle">
+                        <button class="layout-btn active" id="btnList" onclick="setLayout('list')">☰</button>
+                        <button class="layout-btn" id="btnGrid" onclick="setLayout('grid')">⊞</button>
+                    </div>
+                </div>
+                <div class="progress"><div class="progress-fill" id="pf"></div></div>
+            </div>
+            <div class="body" id="body"></div>
+        </div>
+    </div>
+    <script>
+        const questions = ${qJSON};
+        const letters = ['A','B','C','D','E','F'];
+        let cur = 0, score = 0, layout = 'list';
+        function setLayout(l) { layout = l; document.getElementById('btnList').classList.toggle('active', l === 'list'); document.getElementById('btnGrid').classList.toggle('active', l === 'grid'); render(); }
+        function render() {
+            const q = questions[cur];
+            document.getElementById('pf').style.width = (cur / questions.length * 100) + '%';
+            const layoutClass = layout === 'grid' ? 'layout-grid' : '';
+            document.getElementById('body').innerHTML = '<p class="q-text">' + (cur+1) + '. ' + q.text + '</p><div class="options ' + layoutClass + '">' + q.alternatives.map((a,i) => '<div class="option" data-i="' + i + '" onclick="sel(' + i + ')"><span class="letter">' + letters[i] + '</span><span>' + a.text + '</span></div>').join('') + '</div><div class="feedback" id="fb"></div><div class="actions"><button class="next" id="nb">' + (cur < questions.length - 1 ? 'Próxima →' : 'Ver Resultado') + '</button></div>';
+            document.getElementById('nb').onclick = next;
+        }
+        function sel(i) {
+            const clicked = document.querySelector('.option[data-i="' + i + '"]');
+            if (clicked.classList.contains('locked')) return;
+            const q = questions[cur], opts = document.querySelectorAll('.option'), fb = document.getElementById('fb');
+            opts.forEach((o, j) => { o.classList.add('disabled', 'locked'); if (q.alternatives[j].isCorrect) o.classList.add('correct'); else if (j === i) o.classList.add('incorrect'); });
+            const selAlt = q.alternatives[i], corrAlt = q.alternatives.find(a => a.isCorrect), corrIdx = q.alternatives.findIndex(a => a.isCorrect);
+            if (q.alternatives[i].isCorrect) {
+                score++;
+                fb.className = 'feedback show correct';
+                fb.innerHTML = '<div class="fi">🎉</div><div class="ft">Correto!</div><div class="fp">' + (selAlt.hasExplanation && selAlt.explanation ? selAlt.explanation : 'Parabéns!') + '</div>';
+            } else {
+                let t = 'A resposta correta é <strong>' + letters[corrIdx] + ') ' + corrAlt.text + '</strong>';
+                if (corrAlt.hasExplanation && corrAlt.explanation) t += '<br><br><strong>💡 Explicação:</strong> ' + corrAlt.explanation;
+                if (selAlt.hasExplanation && selAlt.explanation) t += '<br><br><strong>❌ Por que está errado:</strong> ' + selAlt.explanation;
+                fb.className = 'feedback show wrong';
+                fb.innerHTML = '<div class="fi">😕</div><div class="ft">Incorreto!</div><div class="fp">' + t + '</div>';
+            }
+            document.getElementById('nb').classList.add('show');
+        }
+        function next() { cur++; cur < questions.length ? render() : results(); }
+        function results() {
+            const pct = Math.round((score / questions.length) * 100);
+            let icon = '🏆', msg = 'Incrível!';
+            if (pct < 40) { icon = '📚'; msg = 'Continue estudando!'; }
+            else if (pct < 70) { icon = '💪'; msg = 'Bom trabalho!'; }
+            else if (pct < 100) { icon = '🌟'; msg = 'Quase perfeito!'; }
+            document.getElementById('pf').style.width = '100%';
+            document.getElementById('body').innerHTML = '<div class="results"><div class="ri">' + icon + '</div><div class="rs">' + pct + '%</div><div class="rl">' + score + ' de ' + questions.length + ' corretas</div><p class="rm">' + msg + '</p><div class="ra"><button class="rb primary" onclick="restart()">Refazer</button></div></div>';
+        }
+        function restart() { cur = 0; score = 0; render(); }
+        render();
+    <\/script>
+</body>
+</html>`;
+            }
+
+            /* ==========================================
+               Storage
+               ========================================== */
+            saveToStorage() {
+                localStorage.setItem('quizMasterData', JSON.stringify({
+                    questions: this.questions,
+                    selectedStyle: this.selectedStyle,
+                    currentIndex: this.currentIndex
+                }));
+            }
+
+            loadFromStorage() {
+                const saved = localStorage.getItem('quizMasterData');
+                if (saved) {
+                    try {
+                        const data = JSON.parse(saved);
+                        this.questions = data.questions || [];
+                        this.selectedStyle = data.selectedStyle || 0;
+                        this.currentIndex = data.currentIndex ?? -1;
+                        this.renderQuestionsList();
+                        this.loadQuestionToEditor();
+                        document.querySelectorAll('.template-card')[this.selectedStyle]?.classList.add('selected');
+                        this.updateStats();
+                    } catch (e) { console.error('Erro ao carregar:', e); }
+                }
+            }
+
+            /* ==========================================
+               Toast
+               ========================================== */
+            showToast(msg, type = '') {
+                const toast = document.getElementById('toast');
+                document.getElementById('toastMsg').textContent = msg;
+                toast.className = `toast show ${type}`;
+                setTimeout(() => toast.classList.remove('show'), 3000);
+            }
+        }
+
+        // Initialize
+        const app = new KTZPro();
+    </script>
+</body>
+</html>
